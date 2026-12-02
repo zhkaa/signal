@@ -24,7 +24,7 @@
   <div id="channel-box">
     {% if user.channel_id %}
       {{ ui.lazy("/dashboard/channel", 2) }}
-      <button class="btn btn-ghost btn-sm" hx-delete="/settings/channel" hx-target="#channel-box" hx-confirm="Отключить канал? Статистика и цели перестанут обновляться.">{{ ui.icon("ban") }}<span>Отключить канал</span></button>
+      <button class="btn btn-ghost btn-sm channel-disconnect" hx-delete="/settings/channel" hx-target="#channel-box" hx-confirm="Отключить канал? Статистика и цели перестанут обновляться.">{{ ui.icon("ban") }}<span>Отключить канал</span></button>
     {% else %}
       {% include "work/settings/_channel.njk" %}
     {% endif %}

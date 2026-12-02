@@ -1269,7 +1269,7 @@ select {
   margin-top: 16px;
   color: var(--muted);
 }
-.upgrade-inline .icon {
+.upgrade-inline > .icon {
   color: var(--accent);
 }
 
@@ -1842,7 +1842,8 @@ select {
   font-size: 1.75rem;
   letter-spacing: -0.03em;
 }
-.current-plan .icon {
+/* Цвет только у иконки в заголовке тарифа, кнопки внутри карточки не трогаем */
+.current-plan h2 .icon {
   color: var(--accent);
 }
 .current-plan.is-pro {
@@ -1853,7 +1854,7 @@ select {
 .current-plan.is-pro .muted {
   color: #b9bfca;
 }
-.current-plan.is-pro .icon {
+.current-plan.is-pro h2 .icon {
   color: #8fb0ff;
 }
 .current-plan.is-pro .btn-ghost,
@@ -4343,4 +4344,11 @@ textarea:focus {
     gap: 10px;
     font-size: 12px;
   }
+}
+
+/* Кнопка «Отключить канал» — отдельной строкой с отступом от блока канала */
+.channel-disconnect {
+  display: flex;
+  width: fit-content;
+  margin-top: 16px;
 }

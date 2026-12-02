@@ -10,7 +10,7 @@
   </div>
   {% set message = "Канал подключён. Лента, статистика, цели и конкуренты теперь строятся по нему." %}{% set tone = "success" %}
   {% include "partials/alert.njk" %}
-  <button class="btn btn-ghost btn-sm" hx-delete="/settings/channel" hx-target="#channel-box" hx-confirm="Отключить канал?">{{ ui.icon("ban") }}<span>Отключить канал</span></button>
+  <button class="btn btn-ghost btn-sm channel-disconnect" hx-delete="/settings/channel" hx-target="#channel-box" hx-confirm="Отключить канал?">{{ ui.icon("ban") }}<span>Отключить канал</span></button>
 {% else %}
   <p class="muted">Ссылка на канал, @handle или ID вида UC… Пароль и доступ к публикациям не нужны — только открытые данные.</p>
   <form class="search-row" hx-post="/settings/channel" hx-target="#channel-box" hx-disabled-elt="find button">
