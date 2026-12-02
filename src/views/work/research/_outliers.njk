@@ -1,0 +1,36 @@
+{# Результат «Аутлаеры» (Pro) #}
+{% import "partials/macros.njk" as ui %}
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">Аутлаеры по запросу «{{ data.query }}»</h2>
+    <span class="muted small">{{ data.items.length }} видео</span>
+  </div>
+
+  {% if not data.items.length %}
+    <div class="empty">{{ ui.icon("sparkles") }}<h3>Аутлаеров не нашлось</h3><p class="muted">Попробуйте расширить период или убрать фильтр размера канала.</p></div>
+  {% else %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Видео</th><th class="num">Просмотры</th><th class="num">Подписчики канала</th><th class="num">Множитель</th></tr></thead>
+        <tbody>
+          {% for v in data.items %}
+            <tr>
+              <td>
+                <a class="row-link" href="https://youtu.be/{{ v.id }}" target="_blank" rel="noopener noreferrer">
+                  <img src="{{ v.thumbnail }}" width="96" height="54" alt="" loading="lazy">
+                  <span><strong>{{ v.title }}</strong><span class="muted small">{{ v.channelTitle }} · {{ v.publishedAt | ago }}</span></span>
+                </a>
+              </td>
+              <td class="num">{{ v.views | num }}</td>
+              <td class="num">{{ v.subscribers | num }}</td>
+              <td class="num"><span class="badge {{ 'badge-success' if v.score >= 3 else '' }}">×{{ v.score }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="method-note">Множитель = просмотры ÷ подписчики канала. Чем выше, тем сильнее тема «зашла» сверх обычной аудитории канала.</p>
+  {% endif %}
+
+  {{ ui.saveForm(token, "Аутлаеры: " + data.query) }}
+</section>

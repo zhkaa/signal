@@ -1,0 +1,42 @@
+{# Результат оптимизатора. Используется и в проектах (без token) #}
+{% import "partials/macros.njk" as ui %}
+<section class="card optimizer-result">
+  <h2 class="card-title">{{ ui.icon("sparkles") }} Упаковка для {{ "Shorts" if data.format == "shorts" else "длинного видео" }}</h2>
+
+  <h3>Заголовки</h3>
+  <ul class="copy-list">
+    {% for title in data.titles %}
+      <li>
+        <span>{{ title }}</span>
+        <span class="muted small">{{ title.length }}/100</span>
+        {{ ui.copyButton(title, "") }}
+      </li>
+    {% endfor %}
+  </ul>
+
+  <div class="block-head"><h3>Описание</h3>{{ ui.copyButton(data.description) }}</div>
+  <p class="prewrap">{{ data.description }}</p>
+
+  <div class="grid grid-2">
+    <div>
+      <div class="block-head"><h3>Теги</h3>{{ ui.copyButton(data.tags | join(", ")) }}</div>
+      <div class="chips">{% for tag in data.tags %}<span class="chip chip-soft">{{ tag }}</span>{% endfor %}</div>
+    </div>
+    <div>
+      <div class="block-head"><h3>Хэштеги</h3>{{ ui.copyButton(data.hashtags | join(" ")) }}</div>
+      <div class="chips">{% for tag in data.hashtags %}<span class="chip">{{ tag }}</span>{% endfor %}</div>
+      {% if data.thumbnailText %}
+        <h3>Текст на превью</h3>
+        <p class="thumb-text">{{ data.thumbnailText }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if data.checklist.length %}
+    <h3>Чек-лист публикации</h3>
+    <ul class="check-list">{% for item in data.checklist %}<li>{{ ui.icon("check") }}{{ item }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  <p class="method-note">Текст создан AI. Проверьте факты и формулировки перед публикацией.</p>
+  {{ ui.saveForm(token, "Оптимизация: " + data.topic) }}
+</section>

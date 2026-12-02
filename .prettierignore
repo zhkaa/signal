@@ -1,5 +1,7 @@
 node_modules
-.npm-cache
-public
 package-lock.json
-*.svg
+public/assets
+*.njk
+.taste-skill
+shots
+.github

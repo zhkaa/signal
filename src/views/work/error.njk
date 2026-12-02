@@ -1,0 +1,25 @@
+{# Ошибка на адресе инструмента: без меню кабинета, чтобы работать и для гостей #}
+{% extends "layouts/work-auth.njk" %}
+{% import "partials/macros.njk" as ui %}
+{% set title = "Ошибка " + status %}
+
+{% set copy = {
+  "403": ["Доступ закрыт", "У этого аккаунта нет прав на эту страницу.", "shield-off"],
+  "404": ["Такой страницы нет", "Возможно, ссылка устарела или в адресе опечатка.", "circle-help"],
+  "410": ["Ссылка устарела", message, "clock"],
+  "429": ["Слишком много запросов", "Подождите минуту и попробуйте снова.", "clock"]
+} %}
+{% set fallback = ["Не получилось", message, "circle-alert"] if status < 500 else ["Что-то пошло не так", "Мы уже знаем об ошибке. Попробуйте обновить страницу через минуту.", "triangle-alert"] %}
+{% set entry = copy[status | string] or fallback %}
+
+{% block content %}
+<span class="auth-icon is-warn">{{ ui.icon(entry[2]) }}</span>
+<p class="eyebrow">Ошибка {{ status }}</p>
+<h1 class="auth-title">{{ entry[0] }}</h1>
+<p class="muted">{{ entry[1] }}</p>
+<div class="stack-sm">
+  <a class="btn btn-primary btn-block btn-lg" href="{{ '/dashboard' if user else '/login' }}">{{ "Вернуться в кабинет" if user else "Войти" }} {{ ui.icon("arrow-right") }}</a>
+  <a class="btn btn-secondary btn-block" href="mailto:{{ supportEmail }}">Написать в поддержку</a>
+</div>
+{% if status >= 500 and requestId %}<p class="muted small request-id">Код для поддержки: <code>{{ requestId }}</code></p>{% endif %}
+{% endblock %}

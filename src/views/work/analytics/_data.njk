@@ -1,0 +1,65 @@
+{% import "partials/macros.njk" as ui %}
+{% set views = chart | pluck("views") %}
+
+<div class="metrics">
+  <div class="metric"><span>Подписчики</span><strong>{{ channel.subscribers | full }}</strong></div>
+  <div class="metric"><span>Просмотры</span><strong>{{ channel.views | full }}</strong></div>
+  <div class="metric"><span>Видео</span><strong>{{ channel.videos | full }}</strong></div>
+  <div class="metric"><span>Медиана последних видео</span><strong>{{ channel.medianViews | full }}</strong></div>
+</div>
+
+<section class="card">
+  <h2 class="card-title">{{ ui.icon("chart-no-axes-column-increasing") }} Просмотры последних {{ chart.length }} видео</h2>
+  {% if chart.length %}
+    <div class="bar-chart" role="list">
+      {% for v in chart %}
+        <a role="listitem" href="https://youtu.be/{{ v.id }}" target="_blank" rel="noopener noreferrer" title="{{ v.title }}: {{ v.views | full }}">
+          <i style="height: {{ v.views | bar(views) }}" class="{{ 'is-above' if v.relative and v.relative >= 1 }}"></i>
+          <span>{{ v.publishedAt | date }}</span>
+        </a>
+      {% endfor %}
+    </div>
+    <p class="method-note">Синие столбики — видео выше медианы канала.</p>
+  {% else %}
+    <p class="muted">На канале пока нет видео.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">{{ ui.icon("clock") }} Лучшее время публикации</h2>
+    {% if heatmap and heatmap.best %}
+      <span class="badge badge-success">{{ weekdays[heatmap.best.day] }}, {{ heatmap.best.slot * 3 }}:00–{{ heatmap.best.slot * 3 + 3 }}:00</span>
+    {% elif not heatmap %}{{ ui.pro() }}{% endif %}
+  </div>
+
+  {% if heatmap %}
+    <div class="table-wrap">
+      <div class="heatmap" role="table" aria-label="Средние просмотры по дню недели и времени">
+        <span></span>
+        {% for slot in range(8) %}<span class="heatmap-label">{{ slot * 3 }}:00</span>{% endfor %}
+        {% for row in heatmap.grid %}
+          <span class="heatmap-label">{{ weekdays[loop.index0] }}</span>
+          {% for cell in row %}
+            {% if cell %}
+              <span class="heatmap-cell{{ ' is-strong' if cell.share > 0.55 }}" style="--share: {{ cell.share }}" title="Средние просмотры: {{ cell.value | full }}">{{ cell.value | num }}</span>
+            {% else %}
+              <span class="heatmap-cell is-empty"></span>
+            {% endif %}
+          {% endfor %}
+        {% endfor %}
+      </div>
+    </div>
+    <p class="method-note">Средние просмотры ваших последних видео по времени выхода (Алматы, UTC+5). Чем темнее ячейка, тем лучше.</p>
+  {% else %}
+    {% set message = "Лучшее время публикации доступно на тарифе Pro." %}
+    {% include "partials/upgrade.njk" %}
+  {% endif %}
+</section>
+
+<h2 class="section-title">Последние видео</h2>
+<div class="video-grid">
+  {% for v in channel.recentVideos | batch(12) | first %}
+    {{ ui.videoCard(v, (" · <b>×" + v.relative + "</b>") if v.relative else "") }}
+  {% endfor %}
+</div>

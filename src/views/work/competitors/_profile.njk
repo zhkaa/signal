@@ -1,0 +1,20 @@
+{# Профиль конкурента в модальном окне (Pro) #}
+{% import "partials/macros.njk" as ui %}
+<div class="channel-head">
+  <img class="channel-avatar" src="{{ channel.avatar }}" width="56" height="56" alt="">
+  <div>
+    <h2 id="profile-title">{{ channel.title }}</h2>
+    <p class="muted small">{{ channel.handle }}</p>
+  </div>
+</div>
+<dl class="stats">
+  <div><dt>Подписчики</dt><dd>{{ channel.subscribers | num }}</dd></div>
+  <div><dt>Просмотры</dt><dd>{{ channel.views | num }}</dd></div>
+  <div><dt>Медиана последних видео</dt><dd>{{ channel.medianViews | num }}</dd></div>
+</dl>
+<h3>Последние видео</h3>
+<div class="video-grid video-grid-sm">
+  {% for v in channel.recentVideos %}
+    {{ ui.videoCard(v, (" · <b>×" + v.relative + "</b>") if v.relative else "") }}
+  {% endfor %}
+</div>

@@ -1,0 +1,48 @@
+{% extends "layouts/work.njk" %}
+{% import "partials/macros.njk" as ui %}
+{% set title = "Исследование" %}
+
+{# Выпадающий список фильтра: choices = [[значение, подпись], …] #}
+{% macro select(name, label, choices) %}
+<label class="field field-sm">
+  <span>{{ label }}</span>
+  <select name="{{ name }}">
+    {% for option in choices %}<option value="{{ option[0] }}">{{ option[1] }}</option>{% endfor %}
+  </select>
+</label>
+{% endmacro %}
+
+{% block content %}
+{{ ui.pageHeader("Исследование", "Найдите тему для следующего видео на реальных данных YouTube.", "", "search", "blue") }}
+
+<nav class="tabs" aria-label="Инструменты исследования">
+  {% for t in tabs %}
+    <a href="/research?tab={{ t.id }}" class="tab{% if t.id == current.id %} is-active{% endif %}" {% if t.id == current.id %}aria-current="page"{% endif %}>
+      {{ ui.icon(t.icon) }}<span>{{ t.label }}</span>{% if t.pro %} {{ ui.pro() }}{% endif %}
+    </a>
+  {% endfor %}
+</nav>
+
+<section class="card">
+  <p class="muted">{{ current.hint }}</p>
+  <form class="search-form" hx-post="/research/{{ current.id }}" hx-target="#results" hx-indicator="#results-loading" hx-disabled-elt="find button[type=submit]">
+    <div class="search-row">
+      <label class="sr-only" for="q">Тема или запрос</label>
+      <input id="q" name="q" placeholder="Например: монтаж видео на телефоне" minlength="2" maxlength="100" required autofocus>
+      <button class="btn btn-primary" type="submit">{{ ui.icon("search") }}<span>Найти</span></button>
+    </div>
+    <div class="filters">
+      {{ select("language", "Язык", options.language) }}
+      {% if current.id != "keywords" %}
+        {{ select("days", "Период", options.days) }}
+        {{ select("duration", "Длина", options.duration) }}
+        {{ select("region", "Страна", options.region) }}
+        {{ select("channelSize", "Размер канала", options.channelSize) }}
+      {% endif %}
+    </div>
+  </form>
+</section>
+
+<div id="results-loading" class="htmx-indicator loading-line">{{ ui.icon("loader-circle", "spin") }} Собираем данные YouTube…</div>
+<div id="results" aria-live="polite"></div>
+{% endblock %}

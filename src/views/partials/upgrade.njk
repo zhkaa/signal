@@ -1,0 +1,10 @@
+{# Показывается, когда упёрлись в лимит Free или открыли функцию Pro #}
+{% import "partials/macros.njk" as ui %}
+<div class="upgrade-box" role="status">
+  <div class="upgrade-box-icon">{{ ui.icon("gem") }}</div>
+  <div>
+    <h3>{{ message }}</h3>
+    <p>Signal Pro — {{ PLANS.pro.priceCents | money }} в месяц: 200 исследований и 100 запусков AI в день, аутлаеры, лучшее время публикации, экспорт CSV и безлимитные проекты.</p>
+  </div>
+  <a class="btn btn-light" href="/billing" hx-target="body" hx-swap="innerHTML">Подключить Pro {{ ui.icon("arrow-right") }}</a>
+</div>

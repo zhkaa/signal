@@ -1,0 +1,80 @@
+{#
+  Тарифы Free и Pro + таблица сравнения.
+  Используется на лендинге (/, /pricing — area = 'site') и в кабинете (/billing — area = 'work').
+  planCompact — без таблицы сравнения.
+#}
+{% set isPro = user and user.plan == "pro" %}
+{% set onSite = area != "work" %}
+
+<div class="plans">
+  <div class="plans-intro">
+    <p class="eyebrow">Тарифы</p>
+    <h2 id="pricing-h">Начните бесплатно. Растите с Pro.</h2>
+    <p class="muted">Free — без карты и без срока. Pro снимает лимиты и открывает инструменты для регулярной работы.</p>
+    <p class="muted">В обоих тарифах: лента трендов, статистика и цели канала, проекты в аккаунте.</p>
+    <a class="link" href="{{ siteUrl }}/legal/offer">Условия подписки</a>
+  </div>
+
+  <article class="plan-card">
+    <h3>{{ PLANS.free.name }}</h3>
+    <p class="muted">{{ PLANS.free.tagline }}</p>
+    <p class="plan-price"><strong>$0</strong><span>навсегда</span></p>
+    {% if onSite %}
+      <a class="btn btn-secondary btn-block button outline full-width" href="{{ appUrl }}/register">Создать аккаунт</a>
+    {% elif not isPro %}
+      <span class="btn btn-secondary btn-block button outline full-width is-static">Ваш текущий тариф</span>
+    {% endif %}
+    <ul class="plan-list">
+      <li>{{ PLANS.free.limits.research }} исследований в день</li>
+      <li>{{ PLANS.free.limits.ai }} запуска AI-оптимизатора в день</li>
+      <li>{{ PLANS.free.limits.coach }} сообщений AI-коучу в день</li>
+      <li>Топ-{{ PLANS.free.limits.competitors }} конкурентов</li>
+      <li>До {{ PLANS.free.limits.projects }} проектов</li>
+    </ul>
+  </article>
+
+  <article class="plan-card plan-card-pro">
+    <span class="plan-ribbon">Для регулярных публикаций</span>
+    <h3>{{ PLANS.pro.name }}</h3>
+    <p class="muted">{{ PLANS.pro.tagline }}</p>
+    <p class="plan-price"><strong>{{ PLANS.pro.priceCents | money }}</strong><span>в месяц</span></p>
+    {% if onSite %}
+      <a class="btn btn-primary btn-block button neutral full-width" href="{{ appUrl }}/register?plan=pro">Попробовать Pro</a>
+    {% elif isPro %}
+      <span class="btn btn-primary btn-block button neutral full-width is-static">Pro активен</span>
+    {% else %}
+      <form method="post" action="/billing/checkout">
+        <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+        <button class="btn btn-primary btn-block button neutral full-width">Перейти на Pro</button>
+      </form>
+    {% endif %}
+    <ul class="plan-list">
+      <li>{{ PLANS.pro.limits.research }} исследований в день</li>
+      <li>{{ PLANS.pro.limits.ai }} запусков AI-оптимизатора в день</li>
+      <li>{{ PLANS.pro.limits.coach }} сообщений AI-коучу в день</li>
+      <li>Аутлаеры и профиль конкурента</li>
+      <li>Лучшее время публикации</li>
+      <li>Экспорт в CSV, проекты без ограничений</li>
+    </ul>
+  </article>
+</div>
+
+{% if not planCompact %}
+<div class="compare" role="table" aria-label="Сравнение тарифов Free и Pro">
+  <div class="compare__row compare__head" role="row">
+    <span role="columnheader">Возможность</span><span role="columnheader">Free</span><span role="columnheader">Pro</span>
+  </div>
+  {% for row in COMPARISON %}
+    <div class="compare__row" role="row">
+      <span role="cell">{{ row[0] }}</span>
+      {% for cell in [row[1], row[2]] %}
+        <span role="cell">
+          {% if cell === true %}<span class="compare__yes" aria-hidden="true">✓</span><span class="sr-only">Есть</span>
+          {% elif cell === false %}<span class="muted" aria-hidden="true">—</span><span class="sr-only">Нет</span>
+          {% else %}{{ cell }}{% endif %}
+        </span>
+      {% endfor %}
+    </div>
+  {% endfor %}
+</div>
+{% endif %}

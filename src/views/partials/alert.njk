@@ -1,0 +1,7 @@
+{# Сообщение: tone = danger | success | info. Используется и как ответ htmx на ошибку #}
+{% import "partials/macros.njk" as ui %}
+{% set tone = tone or "danger" %}
+<div class="alert alert-{{ tone }}" role="{{ 'alert' if tone == 'danger' else 'status' }}">
+  {{ ui.icon("circle-alert" if tone == "danger" else ("circle-check" if tone == "success" else "info")) }}
+  <span>{{ message or error }}</span>
+</div>

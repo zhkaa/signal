@@ -1,0 +1,17 @@
+{% import "partials/macros.njk" as ui %}
+<ul class="admin-list">
+  {% for a in announcements %}
+    <li>
+      <div>
+        <span>{{ a.text }}</span>
+        <span class="badge {{ 'badge-success' if a.is_active }}">{{ "показывается" if a.is_active else "скрыто" }}</span>
+      </div>
+      <div class="button-row">
+        <button class="btn btn-ghost btn-sm" hx-post="/admin/announcements/{{ a.id }}/toggle" hx-target="#announcements">{{ "Скрыть" if a.is_active else "Показать" }}</button>
+        <button class="icon-btn" hx-delete="/admin/announcements/{{ a.id }}" hx-target="closest li" hx-swap="outerHTML" hx-confirm="Удалить объявление?" aria-label="Удалить">{{ ui.icon("trash-2") }}</button>
+      </div>
+    </li>
+  {% else %}
+    <li class="muted">Объявлений нет.</li>
+  {% endfor %}
+</ul>

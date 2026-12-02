@@ -1,0 +1,7 @@
+{# Карточка инструмента (стиль feature-card действующего сайта). Перед include: переменная t #}
+<a class="feature-card {{ t.tone }}" href="/tools/{{ t.slug }}">
+  <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#{{ t.icon }}"></use></svg></span>
+  <h3>{{ t.name }}{% if t.pro %} <span class="tag">Pro</span>{% endif %}</h3>
+  <p>{{ t.card }}</p>
+  <span class="card-arrow"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-up-right"></use></svg></span>
+</a>

@@ -1,0 +1,5 @@
+{% import "partials/macros.njk" as ui %}
+<div class="alert alert-success save-done" role="status">
+  {{ ui.icon("circle-check") }}
+  <span>Сохранено в проекты. <a class="link" href="/projects/{{ project.id }}" hx-target="body" hx-swap="innerHTML">Открыть проект</a></span>
+</div>

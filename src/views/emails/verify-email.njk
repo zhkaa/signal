@@ -1,0 +1,8 @@
+{% extends "emails/_layout.njk" %}
+{% block subject %}Подтвердите почту для Signal{% endblock %}
+{% block body %}
+<p>Добро пожаловать в Signal!</p>
+<p>Подтвердите почту — так мы сможем присылать чеки об оплате и помочь, если вы забудете пароль.</p>
+<p style="padding:12px 0"><a href="{{ link }}" style="background:#25292e;color:#ffffff;padding:12px 20px;border-radius:10px;text-decoration:none;display:inline-block">Подтвердить почту</a></p>
+<p style="color:#646c7b;font-size:13px">Ссылка действует 3 дня. Если вы не регистрировались, просто удалите письмо.</p>
+{% endblock %}

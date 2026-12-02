@@ -1,0 +1,41 @@
+{# Результат «Ключевые слова» #}
+{% import "partials/macros.njk" as ui %}
+{% set level = "high" if data.score >= 65 else ("mid" if data.score >= 40 else "low") %}
+<section class="card">
+  <div class="keyword-score">
+    <div class="score-ring score-{{ level }}" style="--score: {{ data.score }}">
+      <strong>{{ data.score }}</strong><span>из 100</span>
+    </div>
+    <div>
+      <h2>«{{ data.query }}»</h2>
+      <p class="muted">
+        {% if level == "high" %}Хороший запрос: спрос есть, крупных каналов немного.
+        {% elif level == "mid" %}Средне: можно пробовать с сильной упаковкой.
+        {% else %}Сложно: мало спроса или много крупных каналов.{% endif %}
+      </p>
+      <dl class="stats stats-inline">
+        <div><dt>Медиана просмотров</dt><dd>{{ data.medianViews | num }}</dd></div>
+        <div><dt>Видео в выборке</dt><dd>{{ data.sample }}</dd></div>
+        <div><dt>Крупных каналов</dt><dd>{{ data.bigChannels }}</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  {% if data.related.length %}
+    <h3>Похожие запросы</h3>
+    <div class="chips">
+      {% for keyword in data.related %}
+        <button type="button" class="chip chip-action" data-fill="#q" data-value="{{ keyword }}">{{ keyword }}</button>
+      {% endfor %}
+    </div>
+    <p class="muted small">Нажмите на запрос, чтобы подставить его в поиск.</p>
+  {% endif %}
+
+  {% if data.examples.length %}
+    <h3>Топ видео по запросу</h3>
+    <div class="video-grid video-grid-sm">{% for video in data.examples %}{{ ui.videoCard(video) }}{% endfor %}</div>
+  {% endif %}
+
+  <p class="method-note">Оценка = спрос (медиана просмотров за год, до 60 баллов) + 40 баллов минус доля каналов от 100 тыс. подписчиков.</p>
+  {{ ui.saveForm(token, "Ключевое слово: " + data.query) }}
+</section>

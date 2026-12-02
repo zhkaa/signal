@@ -1,0 +1,19 @@
+{% import "partials/macros.njk" as ui %}
+<div id="ideas-list">
+  <ol class="idea-list">
+    {% for idea in ideas %}{% if loop.index <= 3 %}
+      <li>
+        <strong>{{ idea.title }}</strong>
+        <p>{{ idea.hook }}</p>
+        <p class="muted small">{{ idea.why }}</p>
+      </li>
+    {% endif %}{% endfor %}
+  </ol>
+  {% if user.plan == "pro" %}
+    <form hx-post="/dashboard/ideas" hx-target="#ideas-list" hx-swap="outerHTML" hx-disabled-elt="find button">
+      <button class="btn btn-ghost btn-sm">{{ ui.icon("refresh-cw") }}<span>Новые идеи</span></button>
+    </form>
+  {% else %}
+    <a class="btn btn-ghost btn-sm" href="/billing" hx-target="body" hx-swap="innerHTML">{{ ui.icon("refresh-cw") }}<span>Новые идеи в любой момент</span> {{ ui.pro() }}</a>
+  {% endif %}
+</div>

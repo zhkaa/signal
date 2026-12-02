@@ -1,0 +1,41 @@
+{% extends "layouts/work.njk" %}
+{% import "partials/macros.njk" as ui %}
+{% set title = "Оптимизатор" %}
+
+{% block content %}
+{{ ui.pageHeader("AI-оптимизатор", "Опишите видео — получите заголовки, описание, теги, хэштеги, текст превью и чек-лист публикации.", "", "sliders-horizontal", "peach") }}
+
+<section class="card">
+  <form class="form" hx-post="/optimizer" hx-target="#result" hx-indicator="#result-loading" hx-disabled-elt="find button">
+    <label class="field">
+      <span>О чём видео</span>
+      <textarea name="topic" rows="5" minlength="10" maxlength="1000" required placeholder="Например: показываю, как за 10 минут смонтировать Shorts на телефоне в CapCut: нарезка, субтитры, музыка."></textarea>
+    </label>
+    <div class="form-row">
+      <label class="field">
+        <span>Аудитория</span>
+        <input name="audience" maxlength="100" placeholder="Начинающие авторы, 16–25 лет">
+      </label>
+      <label class="field">
+        <span>Формат</span>
+        <select name="format">
+          <option value="shorts">Shorts</option>
+          <option value="long">Длинное видео</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Язык</span>
+        <select name="language">
+          <option value="ru">Русский</option>
+          <option value="en">Английский</option>
+          <option value="kk">Казахский</option>
+        </select>
+      </label>
+    </div>
+    <button class="btn btn-primary">{{ ui.icon("sparkles") }}<span>Подготовить упаковку</span></button>
+  </form>
+</section>
+
+<div id="result-loading" class="htmx-indicator loading-line">{{ ui.icon("loader-circle", "spin") }} AI готовит варианты — обычно 10–20 секунд…</div>
+<div id="result" aria-live="polite"></div>
+{% endblock %}

@@ -1,0 +1,25 @@
+# Caddy сам получает и продлевает HTTPS-сертификаты Let's Encrypt для обоих доменов.
+{
+	email {$ACME_EMAIL}
+}
+
+# Лендинг и инструмент — один сервер Signal, он различает их по имени хоста
+{$SITE_DOMAIN}, {$APP_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:3000
+
+	# Ограничение размера запроса (формы маленькие; защита от больших тел)
+	request_body {
+		max_size 2MB
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}
+
+# www → основной домен
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}

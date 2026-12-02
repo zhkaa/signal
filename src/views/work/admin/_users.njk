@@ -1,0 +1,14 @@
+{% if not users.length %}
+  <p class="muted">Никого не нашлось.</p>
+{% else %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Пользователь</th><th>Тариф</th><th>Роль</th><th>Регистрация</th><th class="actions">Действия</th></tr>
+      </thead>
+      <tbody>
+        {% for u in users %}{% include "work/admin/_user-row.njk" %}{% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}

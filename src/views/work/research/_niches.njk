@@ -1,0 +1,38 @@
+{# Результат «Ниши». Используется и в проектах (там token не передаётся) #}
+{% import "partials/macros.njk" as ui %}
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">Темы по запросу «{{ data.query }}»</h2>
+    <span class="muted small">обновлено {{ data.updatedAt | date }}</span>
+  </div>
+
+  {% if data.partial %}{% set message = "Часть вариантов не загрузилась — показываем то, что удалось." %}{% set tone = "info" %}{% include "partials/alert.njk" %}{% endif %}
+
+  {% if not data.items.length %}
+    <div class="empty">{{ ui.icon("search") }}<h3>Ничего не нашлось</h3><p class="muted">Попробуйте другой запрос или увеличьте период.</p></div>
+  {% else %}
+    {% set medians = data.items | pluck('medianViews') %}
+    <div class="niche-list">
+      {% for item in data.items %}
+        <article class="niche">
+          <div class="niche-head">
+            <h3>{{ item.title }}</h3>
+            <span class="badge">{{ loop.index }} место</span>
+          </div>
+          <div class="meter"><i style="width: {{ item.medianViews | bar(medians) }}"></i></div>
+          <dl class="stats stats-inline">
+            <div><dt>Медиана просмотров</dt><dd>{{ item.medianViews | num }}</dd></div>
+            <div><dt>Видео в выборке</dt><dd>{{ item.videos }}</dd></div>
+            <div><dt>Каналов</dt><dd>{{ item.channels }}</dd></div>
+          </dl>
+          <div class="video-grid video-grid-sm">
+            {% for video in item.examples %}{{ ui.videoCard(video) }}{% endfor %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+    <p class="method-note">Медиана просмотров по выборке до 8 видео на каждый вариант темы. Это ориентир, а не прогноз.</p>
+  {% endif %}
+
+  {{ ui.saveForm(token, "Ниши: " + data.query) }}
+</section>

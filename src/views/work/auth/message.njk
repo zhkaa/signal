@@ -1,0 +1,10 @@
+{# Короткое сообщение после перехода по ссылке из письма #}
+{% extends "layouts/work-auth.njk" %}
+{% import "partials/macros.njk" as ui %}
+
+{% block content %}
+<span class="auth-icon">{{ ui.icon("circle-check" if action.href == "/dashboard" or title == "Почта подтверждена" else "clock") }}</span>
+<h1 class="auth-title">{{ title }}</h1>
+<p class="muted">{{ message }}</p>
+<a class="btn btn-primary btn-block btn-lg" href="{{ action.href }}">{{ action.label }} {{ ui.icon("arrow-right") }}</a>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "layouts/work.njk" %}
+{% import "partials/macros.njk" as ui %}
+{% set title = "Лента" %}
+
+{% set tools = [
+  { href: "/research",    icon: "search",             label: "Найти тему",        tone: "blue" },
+  { href: "/optimizer",   icon: "sliders-horizontal", label: "Упаковать видео",   tone: "peach" },
+  { href: "/competitors", icon: "users-round",        label: "Изучить конкурентов", tone: "rose" },
+  { href: "/coach",       icon: "bot",                label: "Спросить коуча",    tone: "sky" }
+] %}
+
+{% block content %}
+<section class="welcome">
+  <div>
+    <h1>Привет, {{ user.name }}!</h1>
+    <p class="muted">Канал, идеи на сегодня и что сейчас в трендах — с этого удобно начинать день.</p>
+    <div class="welcome-actions">
+      <a class="btn btn-primary" href="/research">{{ ui.icon("search") }}<span>Начать исследование</span></a>
+      <a class="btn btn-secondary" href="/projects">{{ ui.icon("folder-open") }}<span>Мои проекты</span></a>
+    </div>
+  </div>
+  <nav class="quick-tools" aria-label="Быстрый старт">
+    {% for tool in tools %}
+      <a class="quick-tool tone-{{ tool.tone }}" href="{{ tool.href }}">{{ ui.icon(tool.icon) }}<span>{{ tool.label }}</span></a>
+    {% endfor %}
+  </nav>
+</section>
+
+<div class="grid grid-2">
+  <section class="card">
+    <h2 class="card-title">{{ ui.icon("radio") }} Мой канал</h2>
+    {{ ui.lazy("/dashboard/channel", 3) }}
+  </section>
+
+  <section class="card" id="ideas">
+    <h2 class="card-title">{{ ui.icon("lightbulb") }} Идеи дня</h2>
+    {{ ui.lazy("/dashboard/ideas", 4) }}
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">{{ ui.icon("activity") }} В трендах</h2>
+    <form class="inline-form" hx-get="/dashboard/trends" hx-target="#trends" hx-trigger="change">
+      <label class="sr-only" for="region">Страна</label>
+      <select id="region" name="region">
+        {% for region in regions %}<option value="{{ region }}">{{ region }}</option>{% endfor %}
+      </select>
+    </form>
+  </div>
+  <div id="trends">{{ ui.lazy("/dashboard/trends", 4) }}</div>
+</section>
+
+{% if news.length %}
+<section class="card">
+  <h2 class="card-title">{{ ui.icon("megaphone") }} Новости Signal</h2>
+  <ul class="news-list">
+    {% for item in news %}
+      <li>
+        <time class="muted small" datetime="{{ item.created_at.toISOString() }}">{{ item.created_at | date }}</time>
+        <strong>{{ item.title }}</strong>
+        <p class="muted">{{ item.body }}</p>
+        {% if item.link %}<a class="link" href="{{ item.link }}" target="_blank" rel="noopener noreferrer">Подробнее {{ ui.icon("arrow-up-right") }}</a>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

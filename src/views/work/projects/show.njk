@@ -1,0 +1,28 @@
+{% extends "layouts/work.njk" %}
+{% import "partials/macros.njk" as ui %}
+{% set title = project.title %}
+
+{# Каждый инструмент отрисовывается тем же шаблоном, что и свежий результат #}
+{% set views = {
+  niches: "work/research/_niches.njk",
+  outliers: "work/research/_outliers.njk",
+  keywords: "work/research/_keywords.njk",
+  competitors: "work/competitors/_list.njk",
+  optimizer: "work/optimizer/_result.njk"
+} %}
+
+{% block content %}
+{% set exportButton %}
+  {% if user.plan == "pro" %}
+    <a class="btn btn-secondary" href="/projects/{{ project.id }}/export.csv" hx-boost="false">{{ ui.icon("download") }}<span>Экспорт CSV</span></a>
+  {% else %}
+    <a class="btn btn-secondary" href="/billing">{{ ui.icon("download") }}<span>Экспорт CSV</span> {{ ui.pro() }}</a>
+  {% endif %}
+{% endset %}
+{{ ui.pageHeader(project.title, tools[project.tool] + " · сохранён " + (project.created_at | longdate), exportButton) }}
+
+<p><a href="/projects" class="back-link">{{ ui.icon("arrow-left") }} Все проекты</a></p>
+
+{% set data = project.data %}
+{% include views[project.tool] %}
+{% endblock %}

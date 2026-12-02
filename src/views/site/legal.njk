@@ -1,0 +1,35 @@
+{% extends "layouts/site.njk" %}
+{% set title = doc.title + " — Signal" %}
+{% set description = doc.description %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__card">
+    <nav class="crumbs" aria-label="Навигация"><a href="/">Главная</a> / <span>Документы</span></nav>
+    <h1>{{ doc.title }}</h1>
+    <p class="muted">Редакция от {{ company.documentsUpdated }}</p>
+  </div>
+</section>
+<section class="section">
+  <div class="doc">
+    <nav class="doc__nav" aria-label="Документы">
+      {% for key, d in docs %}
+        <a href="/legal/{{ key }}" {% if key == slug %}aria-current="page"{% endif %}>{{ d.short }}</a>
+      {% endfor %}
+    </nav>
+    <article class="prose">
+      {% if doc.sections.length > 2 %}
+        <nav class="prose__contents" aria-label="Содержание">
+          <strong>Содержание</strong>
+          <ol>{% for s in doc.sections %}<li><a href="#{{ s.id }}">{{ s.heading }}</a></li>{% endfor %}</ol>
+        </nav>
+      {% endif %}
+      {% for s in doc.sections %}
+        <h2 id="{{ s.id }}">{{ s.heading }}</h2>
+        {% for p in s.paragraphs %}<p>{{ p }}</p>{% endfor %}
+      {% endfor %}
+      <p class="note-small">Вопросы по документу: <a class="link" href="/contact?topic=legal">форма обращения</a>.</p>
+    </article>
+  </div>
+</section>
+{% endblock %}

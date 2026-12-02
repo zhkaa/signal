@@ -1,0 +1,37 @@
+{#
+  Вход, регистрация, восстановление пароля и ошибки инструмента — как на действующем сайте:
+  слева голубая карточка с идеей продукта, справа форма.
+  В шаблоне-наследнике: block content (форма), set authTab = "login" | "register" для переключателя.
+#}
+{% extends "layouts/base.njk" %}
+{% import "partials/macros.njk" as ui %}
+{% set bodyClass = "auth-body" %}
+
+{% block body %}
+<div class="auth-page">
+  <header class="auth-header">
+    {% set logoHref = siteUrl + "/" %}
+    {% include "partials/logo.njk" %}
+    <div class="header-actions">
+      <a class="back-link" href="{{ siteUrl }}/" hx-boost="false">{{ ui.icon("arrow-left") }}<span>На главную</span></a>
+    </div>
+  </header>
+
+  <main id="main" class="auth-layout">
+    <aside class="auth-story" aria-hidden="true">
+      <div class="eyebrow-pill">{{ ui.icon("circle-play") }}<span>Для тех, кто создаёт на YouTube</span></div>
+      <h2>Хороший контент начинается с ясной идеи.</h2>
+      <p>Исследуйте темы, учитесь у конкурентов и превращайте идеи в план.</p>
+      <img src="/assets/signal-discovery.webp" width="1200" height="800" alt="">
+      <div class="auth-story-bottom"><span class="mini-dot"></span><span>Signal — ясность для вашего контента</span></div>
+    </aside>
+
+    <section class="auth-form-panel">
+      <div class="auth-form-inner">
+        {% block content %}{% endblock %}
+        <p class="auth-footer-note">{{ ui.icon("shield-check") }}<span>Инструмент для авторов YouTube · by Obsidia. Не связан с YouTube и Google.</span></p>
+      </div>
+    </section>
+  </main>
+</div>
+{% endblock %}

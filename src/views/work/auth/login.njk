@@ -1,0 +1,33 @@
+{% extends "layouts/work-auth.njk" %}
+{% import "partials/macros.njk" as ui %}
+{% set title = "Вход" %}
+
+{% block content %}
+<h1>Войдите в аккаунт</h1>
+<p class="auth-intro">Продолжите работу над идеями и проектами.</p>
+
+<nav class="auth-switch" aria-label="Вход или регистрация">
+  <a href="/register">Регистрация</a>
+  <a href="/login" aria-current="page">Войти</a>
+</nav>
+
+{% if error %}<p class="feedback error" role="alert">{{ error }}</p>{% endif %}
+{% if notice == "password-reset" %}<p class="feedback success" role="status">Пароль обновлён. Войдите с новым паролем.</p>{% endif %}
+
+{% if googleEnabled %}
+  {{ ui.googleButton("Продолжить с Google") }}
+  <div class="auth-divider"><span>или через почту</span></div>
+{% endif %}
+
+<form method="post" action="/login">
+  <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+  <input type="hidden" name="next" value="{{ next }}">
+  <div class="field">
+    <label for="login-email">Электронная почта</label>
+    <input id="login-email" type="email" name="email" value="{{ values.email }}" autocomplete="email" maxlength="254" placeholder="you@example.com" required autofocus>
+  </div>
+  {{ ui.passwordField("login-password", "password", "Пароль", "current-password") }}
+  <a class="forgot-link" href="/forgot-password">Забыли пароль?</a>
+  <button class="button neutral auth-submit"><span>Войти</span>{{ ui.icon("arrow-right") }}</button>
+</form>
+{% endblock %}

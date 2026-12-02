@@ -1,0 +1,47 @@
+{# Список конкурентов. Используется и в проектах (без token) #}
+{% import "partials/macros.njk" as ui %}
+{% set isPro = user and user.plan == "pro" %}
+
+{% if data.keywords.length %}
+  <p class="muted">Ключевые слова вашего канала:
+    {% for word in data.keywords %}<span class="chip chip-soft">{{ word }}</span>{% endfor %}
+  </p>
+{% endif %}
+
+{% if not data.items.length %}
+  <div class="empty">{{ ui.icon("users-round") }}<h3>Похожих каналов не нашлось</h3><p class="muted">Опубликуйте ещё несколько видео — подбор строится по вашим заголовкам.</p></div>
+{% else %}
+  <div class="competitor-grid">
+    {% for c in data.items %}
+      <article class="card competitor">
+        <div class="channel-head">
+          <img class="channel-avatar" src="{{ c.avatar }}" width="48" height="48" alt="" loading="lazy">
+          <div>
+            <strong>{{ c.title }}</strong>
+            <p class="muted small">{{ c.handle }}</p>
+          </div>
+        </div>
+        <dl class="stats stats-inline">
+          <div><dt>Подписчики</dt><dd>{{ c.subscribers | num }}</dd></div>
+          <div><dt>Просмотры</dt><dd>{{ c.views | num }}</dd></div>
+          <div><dt>Видео</dt><dd>{{ c.videos | num }}</dd></div>
+        </dl>
+        <div class="chips">{% for term in c.terms %}<span class="chip chip-soft">{{ term }}</span>{% endfor %}</div>
+        <div class="competitor-actions">
+          <a class="btn btn-ghost btn-sm" href="https://youtube.com/channel/{{ c.id }}" target="_blank" rel="noopener noreferrer">{{ ui.icon("arrow-up-right") }}<span>YouTube</span></a>
+          {% if isPro %}
+            <button class="btn btn-secondary btn-sm" hx-get="/competitors/{{ c.id }}" hx-target="#profile" data-open-dialog="#profile-modal">{{ ui.icon("chart-no-axes-combined") }}<span>Профиль</span></button>
+          {% elif user %}
+            <a class="btn btn-secondary btn-sm" href="/billing" hx-target="body" hx-swap="innerHTML">{{ ui.icon("chart-no-axes-combined") }}<span>Профиль</span> {{ ui.pro() }}</a>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+
+  {% if hidden > 0 %}
+    <div class="upgrade-inline">{{ ui.icon("gem") }} Ещё {{ hidden }} {{ hidden | plural(["канал", "канала", "каналов"]) }} доступно в <a href="/billing" hx-target="body" hx-swap="innerHTML">Pro</a>.</div>
+  {% endif %}
+{% endif %}
+
+{{ ui.saveForm(token, "Конкуренты") }}

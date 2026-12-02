@@ -1,0 +1,21 @@
+{# Блок канала в настройках: форма подключения или подключённый канал #}
+{% import "partials/macros.njk" as ui %}
+{% if channel %}
+  <div class="channel-head">
+    <img class="channel-avatar" src="{{ channel.avatar }}" width="56" height="56" alt="">
+    <div>
+      <strong>{{ channel.title }}</strong>
+      <p class="muted small">{{ channel.handle }} · {{ channel.subscribers | num }} подписчиков</p>
+    </div>
+  </div>
+  {% set message = "Канал подключён. Лента, статистика, цели и конкуренты теперь строятся по нему." %}{% set tone = "success" %}
+  {% include "partials/alert.njk" %}
+  <button class="btn btn-ghost btn-sm" hx-delete="/settings/channel" hx-target="#channel-box" hx-confirm="Отключить канал?">{{ ui.icon("ban") }}<span>Отключить канал</span></button>
+{% else %}
+  <p class="muted">Ссылка на канал, @handle или ID вида UC… Пароль и доступ к публикациям не нужны — только открытые данные.</p>
+  <form class="search-row" hx-post="/settings/channel" hx-target="#channel-box" hx-disabled-elt="find button">
+    <label class="sr-only" for="channel-ref">Канал</label>
+    <input id="channel-ref" name="ref" placeholder="https://youtube.com/@mychannel" maxlength="200" required>
+    <button class="btn btn-primary">{{ ui.icon("link") }}<span>Подключить</span></button>
+  </form>
+{% endif %}

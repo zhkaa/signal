@@ -1,0 +1,22 @@
+{% extends "layouts/site.njk" %}
+{% set title = "Инструменты Signal для YouTube: ниши, ключевые слова, конкуренты, AI" %}
+{% set description = "Семь инструментов для YouTube-авторов: поиск ниш, ключевые слова, аутлаеры, конкуренты, AI-оптимизатор, AI-коуч и статистика канала." %}
+{% set navCurrent = "features" %}
+
+{% macro icon(name) %}<svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#{{ name }}"></use></svg>{% endmacro %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__card">
+    <p class="eyebrow">Инструменты</p>
+    <h1>Инструменты Signal для YouTube-авторов</h1>
+    <p class="lead">Семь инструментов на открытых данных YouTube: от выбора темы до заголовка, описания и времени публикации.</p>
+    <a class="button neutral large" href="{{ appUrl }}/register">Начать бесплатно {{ icon("arrow-up-right") }}</a>
+  </div>
+</section>
+<section class="section">
+  <div class="feature-grid">
+    {% for t in tools %}{% include "site/_tool-card.njk" %}{% endfor %}
+  </div>
+</section>
+{% endblock %}

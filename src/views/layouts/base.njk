@@ -1,0 +1,31 @@
+{#
+  Базовый HTML-каркас.
+  hx-boost превращает обычные ссылки и формы в быстрые htmx-переходы без перезагрузки.
+  CSRF-токен лежит на #app (а не на body), чтобы обновляться при каждом boosted-переходе.
+  Блоки: head (доп. теги), styles (таблица стилей), body.
+#}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% if title %}{{ title }} — {% endif %}Signal</title>
+  <meta name="description" content="{{ description or 'Signal — инструменты для YouTube-авторов: поиск ниш, конкуренты, AI-оптимизация и аналитика канала.' }}">
+  <meta name="theme-color" content="#f5f6f8">
+  <meta name="color-scheme" content="light">
+  <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"historyCacheSize":0,"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"401","swap":false},{"code":"[45]..","swap":true,"error":true}]}'>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/geologica-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  {% block styles %}<link rel="stylesheet" href="/css/app.css?v={{ assetVersion }}">{% endblock %}
+  {% block head %}{% endblock %}
+  <script src="/vendor/htmx/htmx.min.js" defer></script>
+  <script src="/js/app.js?v={{ assetVersion }}" defer></script>
+</head>
+<body>
+  {# Класс оформления — на #app, а не на body: htmx при переходах меняет только содержимое body #}
+  <div id="app" class="{{ bodyClass }}" hx-boost="true" hx-headers='{"X-CSRF-Token": "{{ csrfToken }}"}'>
+    <a class="skip-link" href="#main">К содержимому</a>
+    {% block body %}{% endblock %}
+  </div>
+</body>
+</html>

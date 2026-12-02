@@ -1,0 +1,8 @@
+{% extends "layouts/work.njk" %}
+{% import "partials/macros.njk" as ui %}
+{% set title = "Статистика" %}
+
+{% block content %}
+{{ ui.pageHeader("Статистика канала", "Публичные данные YouTube: показатели канала, просмотры последних видео и лучшее время публикации.", "", "chart-no-axes-column-increasing", "mint") }}
+{{ ui.lazy("/analytics/data", 6) }}
+{% endblock %}

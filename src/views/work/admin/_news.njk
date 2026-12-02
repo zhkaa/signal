@@ -1,0 +1,14 @@
+{% import "partials/macros.njk" as ui %}
+<ul class="admin-list">
+  {% for item in news %}
+    <li>
+      <div>
+        <strong>{{ item.title }}</strong>
+        <span class="muted small block">{{ item.created_at | date }} · {{ item.body | truncate(120) }}</span>
+      </div>
+      <button class="icon-btn" hx-delete="/admin/news/{{ item.id }}" hx-target="closest li" hx-swap="outerHTML" hx-confirm="Удалить новость?" aria-label="Удалить">{{ ui.icon("trash-2") }}</button>
+    </li>
+  {% else %}
+    <li class="muted">Новостей пока нет.</li>
+  {% endfor %}
+</ul>

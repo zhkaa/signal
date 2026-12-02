@@ -1,0 +1,51 @@
+{% import "partials/macros.njk" as ui %}
+
+<div class="grid grid-2">
+  {% for goal in goals %}
+    <section class="card goal">
+      <p class="muted">{{ goal.label }}</p>
+      <strong class="goal-value">{{ goal.value | full }}</strong>
+      {{ ui.progress(goal.value - goal.from, goal.to - goal.from, "До " + (goal.to | full)) }}
+      <p class="muted small">Осталось {{ (goal.to - goal.value) | full }}</p>
+    </section>
+  {% endfor %}
+</div>
+
+<div class="grid grid-2">
+  <section class="card">
+    <h2 class="card-title">{{ ui.icon("target") }} Вехи по подписчикам</h2>
+    {% set nextGoal = milestones | rejectattr("done") | first %}
+    <ul class="milestones">
+      {% for m in milestones %}
+        <li class="{{ 'is-done' if m.done }}{{ ' is-next' if nextGoal and m.target == nextGoal.target }}">
+          {{ ui.icon("circle-check" if m.done else "target") }}
+          <strong>{{ m.target | full }}</strong>
+          <span class="muted small">{{ "достигнуто" if m.done else "ещё " + (m.left | full) }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">{{ ui.icon("gem") }} Монетизация YouTube</h2>
+    {{ ui.progress(monetization.value, monetization.target, "Подписчики") }}
+    <p class="method-note">Для партнёрской программы также нужно 4 000 часов просмотра за 12 месяцев или 10 млн просмотров Shorts за 90 дней. Эти данные доступны только в YouTube Studio.</p>
+  </section>
+</div>
+
+<section class="card">
+  <h2 class="card-title">{{ ui.icon("activity") }} История подписчиков</h2>
+  {% if history.length > 1 %}
+    {% set values = history | pluck("subscribers") %}
+    <div class="bar-chart">
+      {% for h in history %}
+        <span title="{{ h.day | date }}: {{ h.subscribers | full }}">
+          <i style="height: {{ (h.subscribers or 0) | bar(values) }}"></i>
+          <span>{{ h.day | date }}</span>
+        </span>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">История копится сама: Signal делает снимок статистики каждый день, когда вы заходите в кабинет. Загляните завтра — здесь появится график.</p>
+  {% endif %}
+</section>

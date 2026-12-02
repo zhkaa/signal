@@ -1,0 +1,38 @@
+{% extends "layouts/site.njk" %}
+{% set title = "Тарифы Signal: Free и Pro за $24.99 в месяц" %}
+{% set description = "Бесплатный тариф без срока и Signal Pro за $24.99 в месяц: 200 исследований в день, аутлаеры, экспорт CSV и безлимитные проекты." %}
+{% set navCurrent = "pricing" %}
+
+{% block head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "Signal Pro",
+  "description": "Подписка Signal Pro для YouTube-авторов: больше лимитов, аутлаеры, экспорт CSV",
+  "brand": { "@type": "Brand", "name": "Signal" },
+  "offers": { "@type": "Offer", "price": "{{ (PLANS.pro.priceCents / 100) | round(2) }}", "priceCurrency": "USD", "url": "{{ siteUrl }}/pricing", "availability": "https://schema.org/InStock" }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  {% set area = "site" %}
+  <div class="page-hero__card page-hero__card--plans">{% include "partials/plans.njk" %}</div>
+</section>
+<section class="section">
+  <div class="faq-section">
+    <div class="stack">
+      <h2>Вопросы об оплате</h2>
+      <p class="muted">Полные условия — в <a class="link" href="/legal/offer">публичной оферте</a> и <a class="link" href="/legal/refunds">политике возврата</a>.</p>
+    </div>
+    <div class="faq-list">
+      <details open><summary>Как работает отмена?</summary><p>В разделе «Тариф» одной кнопкой. Pro работает до конца оплаченного месяца, затем аккаунт переходит на Free, проекты остаются.</p></details>
+      <details><summary>Можно вернуть деньги?</summary><p>Да, в течение 7 дней после первой оплаты, если вы использовали не больше 20 платных запросов.</p></details>
+      <details><summary>Когда обновляются лимиты?</summary><p>Каждый день в 00:00 по UTC, это 05:00 по Алматы. Неудачные запросы лимит не расходуют.</p></details>
+      <details><summary>Что если оплатить заранее?</summary><p>Новый месяц добавится к концу текущего — оплаченные дни не сгорают.</p></details>
+    </div>
+  </div>
+</section>
+{% endblock %}

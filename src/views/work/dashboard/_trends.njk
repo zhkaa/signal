@@ -1,0 +1,17 @@
+{% import "partials/macros.njk" as ui %}
+{% if trends.categories.length %}
+  <div class="chips">
+    {% for category in trends.categories %}<span class="chip">{{ category[0] }} <b>{{ category[1] }}</b></span>{% endfor %}
+  </div>
+{% endif %}
+
+<div class="video-grid">
+  {% for video in trends.videos %}{{ ui.videoCard(video) }}{% endfor %}
+</div>
+
+{% if trends.tags.length %}
+  <p class="muted small">Частые теги в трендах</p>
+  <div class="chips">
+    {% for tag in trends.tags %}<span class="chip chip-soft">#{{ tag }}</span>{% endfor %}
+  </div>
+{% endif %}

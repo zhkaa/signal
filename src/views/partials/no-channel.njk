@@ -1,0 +1,7 @@
+{% import "partials/macros.njk" as ui %}
+<div class="empty">
+  <span class="empty-icon tone-sky">{{ ui.icon("radio") }}</span>
+  <h3>Канал не подключён</h3>
+  <p class="muted">Укажите ссылку на свой YouTube-канал — пароль и доступ к публикациям не нужны, только открытые данные.</p>
+  <a class="btn btn-primary" href="/settings#channel" hx-target="body" hx-swap="innerHTML">Подключить канал {{ ui.icon("arrow-right") }}</a>
+</div>

@@ -1,0 +1,25 @@
+{% extends "layouts/work-auth.njk" %}
+{% import "partials/macros.njk" as ui %}
+{% set title = "Восстановление пароля" %}
+
+{% block content %}
+<span class="auth-icon">{{ ui.icon("key-round") }}</span>
+<h1 class="auth-title">Восстановление пароля</h1>
+{% if sent %}
+  <p class="muted">Если аккаунт с почтой <strong>{{ sent }}</strong> существует, мы отправили на неё ссылку. Она действует 1 час и работает один раз.</p>
+  <p class="muted small">Письма нет? Проверьте «Спам» или запросите ещё раз через минуту.</p>
+  <a class="btn btn-primary btn-block btn-lg" href="/login">Вернуться ко входу</a>
+{% else %}
+  <p class="muted">Укажите почту аккаунта — пришлём ссылку для нового пароля.</p>
+  {% if error %}{% include "partials/alert.njk" %}{% endif %}
+  <form class="form" method="post" action="/forgot-password">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <div class="field">
+      <label for="forgot-email">Электронная почта</label>
+      <input id="forgot-email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required autofocus>
+    </div>
+    <button class="btn btn-primary btn-block btn-lg">Отправить ссылку {{ ui.icon("arrow-right") }}</button>
+  </form>
+  <p class="auth-back"><a class="text-link" href="/login">{{ ui.icon("arrow-left") }} Я вспомнил пароль</a></p>
+{% endif %}
+{% endblock %}

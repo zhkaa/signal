@@ -1,0 +1,38 @@
+{# Строка пользователя. Каждое действие возвращает обновлённую строку #}
+{% import "partials/macros.njk" as ui %}
+{% set isSelf = u.id == user.id %}
+<tr id="user-{{ u.id }}" hx-target="this" hx-swap="outerHTML" class="{{ 'is-muted' if u.is_blocked }}">
+  <td>
+    <strong>{{ u.name }}</strong>
+    <span class="muted small block">{{ u.email }}</span>
+  </td>
+  <td>
+    {% if u.plan == "pro" %}
+      <span class="badge badge-pro">Pro</span>
+      <span class="muted small block">до {{ u.current_period_end | date }}</span>
+    {% else %}<span class="badge">Free</span>{% endif %}
+  </td>
+  <td>
+    {% if u.role == "admin" %}<span class="badge badge-success">Админ</span>{% else %}Пользователь{% endif %}
+    {% if u.is_blocked %}<span class="badge badge-danger">Заблокирован</span>{% endif %}
+  </td>
+  <td class="muted">{{ u.created_at | date }}</td>
+  <td class="actions">
+    {% if isSelf %}
+      <span class="muted small">это вы</span>
+    {% else %}
+      <div class="button-row">
+        <button class="btn btn-ghost btn-sm" hx-post="/admin/users/{{ u.id }}/grant" hx-vals='{"days": "30"}'>+30 дней Pro</button>
+        {% if u.plan == "pro" %}
+          <button class="btn btn-ghost btn-sm" hx-post="/admin/users/{{ u.id }}/revoke" hx-confirm="Отключить Pro у {{ u.email }}?">Снять Pro</button>
+        {% endif %}
+        <button class="btn btn-ghost btn-sm" hx-post="/admin/users/{{ u.id }}/role" hx-vals='{"role": "{{ "user" if u.role == "admin" else "admin" }}"}' hx-confirm="Изменить роль {{ u.email }}?">
+          {{ "Снять админа" if u.role == "admin" else "Сделать админом" }}
+        </button>
+        <button class="btn btn-ghost btn-sm {{ '' if u.is_blocked else 'text-danger' }}" hx-post="/admin/users/{{ u.id }}/block" hx-vals='{"blocked": "{{ "false" if u.is_blocked else "true" }}"}'>
+          {{ ui.icon("unlock" if u.is_blocked else "ban") }}<span>{{ "Разблокировать" if u.is_blocked else "Заблокировать" }}</span>
+        </button>
+      </div>
+    {% endif %}
+  </td>
+</tr>

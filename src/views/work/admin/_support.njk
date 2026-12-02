@@ -1,0 +1,28 @@
+{# Обращения с формы «Контакты». Смена статуса перерисовывает весь список #}
+{% import "partials/macros.njk" as ui %}
+{% set statuses = { new: ["Новое", "badge-accent"], answered: ["Отвечено", "badge-success"], closed: ["Закрыто", ""] } %}
+{% if not messages.length %}
+  <p class="muted">Обращений нет.</p>
+{% else %}
+  <div class="support-list" hx-target="#support-list">
+    {% for m in messages %}
+      <article class="support-item{% if m.status == 'new' %} is-new{% endif %}">
+        <div class="support-head">
+          <strong>{{ m.name }}</strong>
+          <span class="badge">{{ topics[m.topic] or m.topic }}</span>
+          <span class="badge {{ statuses[m.status][1] }}">{{ statuses[m.status][0] }}</span>
+        </div>
+        <a class="link small" href="mailto:{{ m.email }}" hx-boost="false">{{ m.email }}</a>
+        <p>{{ m.message }}</p>
+        <div class="button-row">
+          <span class="muted small">{{ m.created_at | date }} · {{ m.created_at | ago }}</span>
+          {% for code in ["new", "answered", "closed"] %}
+            {% if code != m.status %}
+              <button class="btn btn-ghost btn-sm" hx-post="/admin/support/{{ m.id }}/status" hx-vals='{"status": "{{ code }}"}'>{{ statuses[code][0] }}</button>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% endif %}

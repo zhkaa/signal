@@ -1,0 +1,72 @@
+{% extends "layouts/site.njk" %}
+{% set title = tool.title %}
+{% set description = tool.description %}
+{% set navCurrent = "features" %}
+
+{% block head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {% for q in tool.faq %}{ "@type": "Question", "name": {{ q[0] | json | safe }}, "acceptedAnswer": { "@type": "Answer", "text": {{ q[1] | json | safe }} } }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ]
+}
+</script>
+{% endblock %}
+
+{% macro icon(name) %}<svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#{{ name }}"></use></svg>{% endmacro %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__card">
+    <nav class="crumbs" aria-label="Навигация"><a href="/">Главная</a> / <a href="/features">Инструменты</a> / <span>{{ tool.name }}</span></nav>
+    {% if tool.pro %}<span class="tag">Signal Pro</span>{% endif %}
+    <h1>{{ tool.h1 }}</h1>
+    <p class="lead">{{ tool.lead }}</p>
+    <div class="actions">
+      <a class="button neutral large" href="{{ appUrl }}/register">Попробовать бесплатно {{ icon("arrow-up-right") }}</a>
+      <a class="text-link" href="/pricing">Сравнить тарифы {{ icon("arrow-right") }}</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <p class="eyebrow">Как пользоваться</p>
+    <h2>{{ tool.name }} в три шага</h2>
+  </div>
+  <ol class="tool-steps">
+    {% for s in tool.steps %}<li><h3>{{ s[0] }}</h3><p>{{ s[1] }}</p></li>{% endfor %}
+  </ol>
+</section>
+
+<section class="section">
+  <div class="split panel">
+    <div class="stack">
+      <h2>Что входит в инструмент</h2>
+      <p>{% if tool.pro %}Инструмент входит в Signal Pro за {{ PLANS.pro.priceCents | money }} в месяц.{% else %}Работает на бесплатном тарифе; в Pro лимиты в 20–30 раз выше.{% endif %}</p>
+    </div>
+    <ul class="check-list">
+      {% for f in tool.facts %}<li>{{ f }}</li>{% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="faq-section">
+    <h2>Вопросы об инструменте</h2>
+    <div class="faq-list">
+      {% for q in tool.faq %}<details {% if loop.first %}open{% endif %}><summary>{{ q[0] }}</summary><p>{{ q[1] }}</p></details>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>Другие инструменты Signal</h2></div>
+  <div class="feature-grid feature-grid--three">
+    {% for t in others %}{% include "site/_tool-card.njk" %}{% endfor %}
+  </div>
+</section>
+{% endblock %}

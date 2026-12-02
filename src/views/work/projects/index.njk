@@ -1,0 +1,35 @@
+{% extends "layouts/work.njk" %}
+{% import "partials/macros.njk" as ui %}
+{% set title = "Проекты" %}
+{% set limit = PLANS[user.plan].limits.projects %}
+
+{% block content %}
+{{ ui.pageHeader("Мои проекты", "Сохранённые результаты исследований и оптимизации." + ("" if user.plan == "pro" else " На Free — до " + limit + " проектов."), "", "folder-open", "mint") }}
+
+{% if not projects.length %}
+  <div class="card empty">
+    {{ ui.icon("folder-open") }}
+    <h3>Проектов пока нет</h3>
+    <p class="muted">Запустите исследование или оптимизатор и нажмите «Сохранить в проекты».</p>
+    <a class="btn btn-primary" href="/research">Начать исследование</a>
+  </div>
+{% else %}
+  <div class="card table-wrap">
+    <table class="table">
+      <thead><tr><th>Название</th><th>Инструмент</th><th>Создан</th><th class="actions"><span class="sr-only">Действия</span></th></tr></thead>
+      <tbody hx-target="closest tr" hx-swap="outerHTML">
+        {% for p in projects %}
+          <tr>
+            <td><a href="/projects/{{ p.id }}"><strong>{{ p.title }}</strong></a></td>
+            <td><span class="badge">{{ tools[p.tool] }}</span></td>
+            <td class="muted">{{ p.created_at | date }}</td>
+            <td class="actions">
+              <button class="icon-btn" hx-delete="/projects/{{ p.id }}" hx-confirm="Удалить проект «{{ p.title }}»?" aria-label="Удалить">{{ ui.icon("trash-2") }}</button>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+{% endblock %}

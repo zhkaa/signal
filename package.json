@@ -1,35 +1,43 @@
 {
-  "name": "signal-obsidia",
+  "name": "signal",
   "version": "1.0.0",
   "private": true,
+  "description": "Signal — инструменты для YouTube-авторов: ниши, конкуренты, AI-оптимизация, тариф Pro.",
   "type": "module",
-  "scripts": {
-    "db:prepare": "node scripts/prepare-db.mjs",
-    "build": "node scripts/build.mjs",
-    "prestart": "npm run build",
-    "start": "node --env-file-if-exists=.env src/server/index.js",
-    "dev": "node --watch --env-file-if-exists=.env scripts/dev.mjs",
-    "pretest": "npm run build",
-    "test": "node --test tests/app.test.js",
-    "format": "prettier --write .",
-    "format:check": "prettier --check ."
-  },
   "engines": {
     "node": ">=22"
   },
+  "imports": {
+    "#src/*": "./src/*"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch-path=src --watch-preserve-output src/server.js",
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "db:migrate": "node --env-file-if-exists=.env scripts/migrate.js",
+    "db:seed": "node --env-file-if-exists=.env scripts/seed.js",
+    "db:seed:demo": "node --env-file-if-exists=.env scripts/seed-demo.js",
+    "setup": "npm run db:migrate && npm run db:seed",
+    "test": "node --test --test-concurrency=1 \"tests/**/*.test.js\"",
+    "format": "prettier --write .",
+    "check": "prettier --check ."
+  },
   "dependencies": {
-    "@fontsource-variable/geologica": "^5.3.0",
-    "@fontsource-variable/manrope": "^5.3.0",
-    "@fontsource-variable/space-grotesk": "^5.3.0",
-    "@supabase/supabase-js": "^2.57.0",
-    "alpinejs": "^3.14.9",
+    "compression": "^1.8.2",
+    "connect-pg-simple": "^10.0.0",
     "express": "^5.1.0",
-    "express-rate-limit": "^8.1.0",
+    "express-rate-limit": "^8.0.0",
+    "express-session": "^1.18.1",
     "helmet": "^8.1.0",
-    "htmx.org": "^2.0.7",
-    "lucide-static": "^1.52.0"
+    "htmx.org": "^2.0.11",
+    "nodemailer": "^10.6.3",
+    "nunjucks": "^3.2.4",
+    "pg": "^8.16.0",
+    "zod": "^4.0.0"
   },
   "devDependencies": {
-    "prettier": "^3.9.9"
+    "@electric-sql/pglite": "^0.6.1",
+    "@electric-sql/pglite-socket": "^0.3.1",
+    "prettier": "^3.6.0",
+    "sharp": "^0.35.6"
   }
 }

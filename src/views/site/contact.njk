@@ -1,0 +1,66 @@
+{% extends "layouts/site.njk" %}
+{% set title = "Связаться с Signal: поддержка и сотрудничество" %}
+{% set description = "Форма обращения в поддержку Signal: вопросы о сервисе, оплата, ошибки, сотрудничество и персональные данные." %}
+
+{% macro fieldError(show, id, text) %}
+<p class="field__error" id="{{ id }}"{% if not show %} hidden{% endif %}>{{ text }}</p>
+{% endmacro %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__card contact">
+    <div class="stack">
+      <p class="eyebrow">Контакты</p>
+      <h1>Связаться с Signal</h1>
+      <p class="lead">Вопросы о сервисе, оплата, ошибки и сотрудничество. Ответ придёт на почту, которую вы укажете.</p>
+      <p class="muted">Про возврат денег — сначала загляните в <a class="link" href="/legal/refunds">политику возврата</a>.</p>
+    </div>
+    <div>
+      {% if sent %}
+        <div class="form-done" role="status">
+          <h2>Обращение отправлено</h2>
+          <p>Мы получили ваше сообщение и ответим на указанную почту.</p>
+          <p><a class="link" href="/">Вернуться на главную</a></p>
+        </div>
+      {% else %}
+        <form class="form" method="post" action="/contact" novalidate>
+          <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+          {% if errors %}<p class="field__error" role="alert">Проверьте отмеченные поля.</p>{% endif %}
+
+          <div class="field">
+            <label for="c-name">Имя</label>
+            <input id="c-name" name="name" autocomplete="name" maxlength="100" required value="{{ values.name }}"
+                   {% if errors.name %}aria-invalid="true"{% endif %} aria-describedby="c-name-err">
+            {{ fieldError(errors.name, "c-name-err", "Напишите, как к вам обращаться.") }}
+          </div>
+
+          <div class="field">
+            <label for="c-email">Почта для ответа</label>
+            <input id="c-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required value="{{ values.email }}"
+                   {% if errors.email %}aria-invalid="true"{% endif %} aria-describedby="c-email-err">
+            {{ fieldError(errors.email, "c-email-err", "Напишите почту с @, например name@mail.kz.") }}
+          </div>
+
+          <div class="field">
+            <label for="c-topic">Тема</label>
+            <select id="c-topic" name="topic" {% if errors.topic %}aria-invalid="true"{% endif %} aria-describedby="c-topic-err">
+              {% for key, label in topics %}<option value="{{ key }}" {% if values.topic == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+            {{ fieldError(errors.topic, "c-topic-err", "Выберите тему из списка.") }}
+          </div>
+
+          <div class="field">
+            <label for="c-message">Сообщение</label>
+            <textarea id="c-message" name="message" minlength="10" maxlength="5000" required
+                      {% if errors.message %}aria-invalid="true"{% endif %} aria-describedby="c-message-err">{{ values.message }}</textarea>
+            {{ fieldError(errors.message, "c-message-err", "Опишите вопрос хотя бы в одном предложении — от 10 символов.") }}
+          </div>
+
+          <button class="button neutral large" type="submit">Отправить обращение</button>
+          <p class="note-small">Отправляя форму, вы соглашаетесь с <a class="link" href="/legal/privacy">политикой конфиденциальности</a>.</p>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

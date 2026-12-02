@@ -1,0 +1,26 @@
+{# Страница тестовой оплаты — заменяется страницей настоящего провайдера #}
+{% extends "layouts/work-auth.njk" %}
+{% set title = "Тестовая оплата" %}
+
+{% block content %}
+<span class="badge badge-danger">Тестовый режим — деньги не списываются</span>
+<h1>Оплата Signal Pro</h1>
+<p class="muted">Так выглядит шаг оплаты, пока не подключён настоящий платёжный провайдер (PAYMENT_PROVIDER=test).</p>
+
+<dl class="summary">
+  <div><dt>Тариф</dt><dd>Signal Pro · 1 месяц</dd></div>
+  <div><dt>Покупатель</dt><dd>{{ user.email }}</dd></div>
+  <div><dt>К оплате</dt><dd><strong>{{ payment.amount_cents | money(payment.currency) }}</strong></dd></div>
+</dl>
+
+{% if payment.status != "pending" %}
+  {% set message = "Этот платёж уже обработан." %}{% set tone = "info" %}{% include "partials/alert.njk" %}
+  <a class="btn btn-secondary btn-block" href="/billing">Вернуться к тарифу</a>
+{% else %}
+  <form method="post" action="/billing/test-checkout/{{ payment.id }}" class="form">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <button class="btn btn-pro btn-block" name="result" value="success">Оплатить (тест)</button>
+    <button class="btn btn-ghost btn-block" name="result" value="fail">Сымитировать отказ банка</button>
+  </form>
+{% endif %}
+{% endblock %}

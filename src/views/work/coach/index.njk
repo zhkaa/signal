@@ -1,0 +1,25 @@
+{% extends "layouts/work.njk" %}
+{% import "partials/macros.njk" as ui %}
+{% set title = "AI-коуч" %}
+
+{% block content %}
+{% set clearButton %}
+<form hx-post="/coach/clear" hx-target="#chat" hx-confirm="Очистить историю чата?">
+  <button class="btn btn-ghost btn-sm">{{ ui.icon("trash-2") }}<span>Очистить</span></button>
+</form>
+{% endset %}
+{{ ui.pageHeader("AI-коуч", "Спросите, что снять дальше, как улучшить удержание или упаковку. Коуч видит статистику вашего канала.", clearButton, "bot", "sky") }}
+
+<section class="card chat">
+  <div class="chat-log" id="chat" aria-live="polite">
+    {% include "work/coach/_messages.njk" %}
+  </div>
+
+  <form class="chat-form" hx-post="/coach" hx-target="#chat" hx-swap="beforeend" hx-indicator="#chat-typing" hx-disabled-elt="find button" data-reset-on-success>
+    <label class="sr-only" for="message">Сообщение</label>
+    <textarea id="message" name="message" rows="2" maxlength="2000" required placeholder="Например: какие 3 темы снять на этой неделе?" data-submit-on-enter></textarea>
+    <button class="btn btn-primary">{{ ui.icon("arrow-up-right") }}<span>Отправить</span></button>
+  </form>
+  <p id="chat-typing" class="htmx-indicator loading-line">{{ ui.icon("loader-circle", "spin") }} Коуч печатает…</p>
+</section>
+{% endblock %}

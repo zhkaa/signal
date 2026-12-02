@@ -1,0 +1,191 @@
+{% extends "layouts/site.njk" %}
+{% set title = "Signal — аналитика YouTube для авторов: ниши, конкуренты, AI-заголовки" %}
+{% set description = "Signal помогает YouTube-авторам найти тему, изучить конкурентов и подготовить заголовок, описание и теги. Аналог vidIQ на русском. Бесплатно, Pro — $24.99 в месяц." %}
+
+{% macro icon(name) %}<svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#{{ name }}"></use></svg>{% endmacro %}
+
+{% set why = [
+  ["chart-no-axes-combined", "blue", "Реальные данные YouTube", "Оценки строятся на свежей выборке видео: медиана просмотров, размер каналов, даты публикаций."],
+  ["sparkles", "peach", "AI на вашем языке", "Заголовки, описания, теги и советы коуча — на русском, казахском и английском."],
+  ["shield-check", "mint", "Без доступа к каналу", "Не нужен пароль и права на публикацию — только ссылка и открытая статистика."],
+  ["folder-open", "lilac", "Всё в одном месте", "Исследование, конкуренты, упаковка видео и проекты — без десятка вкладок."]
+] %}
+
+{% set faq = [
+  ["Что делает Signal?", "Помогает выбрать тему для видео, изучить конкурентов и подготовить заголовок, описание и теги. Результаты сохраняются в проекты."],
+  ["Нужно подключать свой YouTube-канал?", "Нет. Для поиска используются открытые данные YouTube. Пароль канала и доступ к публикациям не требуются."],
+  ["Чем Signal отличается от vidIQ?", "Работает на русском и казахском, считает медиану вместо среднего и показывает формулу каждой оценки."],
+  ["Signal гарантирует рост просмотров?", "Нет. Просмотры выборки — ориентир для исследования, а не прогноз. AI-тексты стоит проверить перед публикацией."],
+  ["Сколько стоит?", "Основные инструменты бесплатны с дневными лимитами. Signal Pro — $24.99 в месяц, отмена в один клик."]
+] %}
+
+{% block head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Signal",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "url": "{{ siteUrl }}/",
+  "offers": [
+    { "@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD" },
+    { "@type": "Offer", "name": "Pro", "price": "{{ (PLANS.pro.priceCents / 100) | round(2) }}", "priceCurrency": "USD" }
+  ]
+}
+</script>
+{% endblock %}
+
+{% block content %}
+{% if accountDeleted %}
+  <p class="feedback success" role="status">Аккаунт удалён вместе со всеми данными. Будем рады видеть вас снова.</p>
+{% endif %}
+
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow-pill">{{ icon("circle-play") }}<span>Для тех, кто создаёт на YouTube</span></div>
+    <h1><span>Ваш следующий</span><br><span class="hero-accent">шаг на YouTube.</span></h1>
+    <p class="hero-description">Находите темы, изучайте конкурентов и готовьте видео к публикации. Signal собирает инструменты автора в одном пространстве.</p>
+    <div class="hero-actions">
+      <a href="{{ appUrl }}/register" class="button neutral large"><span>Начать бесплатно</span>{{ icon("arrow-up-right") }}</a>
+      <a href="#tools" class="text-link"><span>Посмотреть инструменты</span>{{ icon("arrow-right") }}</a>
+    </div>
+    <p class="hero-note">{{ icon("check-check") }}<span>От первой идеи до готового описания</span></p>
+  </div>
+  <div class="hero-visual">
+    <img src="/assets/signal-discovery.webp" width="1200" height="800" alt="" fetchpriority="high">
+    <div class="visual-label label-idea">{{ icon("lightbulb") }}<span>Идея найдена</span></div>
+    <div class="visual-label label-ready"><span class="check-circle">{{ icon("check") }}</span><span>Готово к следующему шагу</span></div>
+    <div class="visual-caption"><span>signal / исследование</span><span>→</span><span>создание</span></div>
+  </div>
+</section>
+
+<div class="workflow-strip">
+  <div>{{ icon("search") }}<span>Поиск ниш</span></div>
+  <span>→</span>
+  <div>{{ icon("users-round") }}<span>Конкуренты</span></div>
+  <span>→</span>
+  <div>{{ icon("sliders-horizontal") }}<span>Оптимизация</span></div>
+  <span>→</span>
+  <div>{{ icon("folder-open") }}<span>Мои проекты</span></div>
+</div>
+
+<section id="tools" class="marketing-section">
+  <div class="section-intro">
+    <div>
+      <p class="eyebrow">SIGNAL / <span>Инструменты</span></p>
+      <h2>Весь путь автора. Один Signal.</h2>
+    </div>
+    <p>Не переключайтесь между десятком вкладок. Исследуйте, сравнивайте и сохраняйте то, что важно для вашего канала.</p>
+  </div>
+  <div class="feature-grid">
+    {% for t in tools %}{% include "site/_tool-card.njk" %}{% endfor %}
+    <a class="feature-card feature-card--cta" href="{{ appUrl }}/register">
+      <span class="feature-icon">{{ icon("arrow-up-right") }}</span>
+      <h3>Попробовать всё бесплатно</h3>
+      <p>Без карты. Pro — когда понадобится больше запросов и функций.</p>
+      <span class="card-arrow">{{ icon("arrow-up-right") }}</span>
+    </a>
+  </div>
+</section>
+
+<section id="how" class="how-section">
+  <div class="how-copy">
+    <p class="eyebrow">Рабочее пространство Signal</p>
+    <h2>Сначала исследование. Потом — «снять».</h2>
+    <p>Хорошая идея начинается с контекста. Выберите задачу — Signal поможет пройти от темы к плану публикации.</p>
+    <a href="{{ appUrl }}/register" class="button neutral"><span>Начать работу</span>{{ icon("arrow-right") }}</a>
+  </div>
+  <div class="process-panel">
+    <div class="process-header">
+      {% set logoHref = "/" %}{% include "partials/logo.njk" %}
+      <span class="process-badge">Для вашего следующего видео</span>
+    </div>
+    <ol class="process-list">
+      <li><span class="step-number">1</span><div><h3>Найдите направление</h3><p>Введите интересующую тему и сравните выборки видео.</p></div>{{ icon("target") }}</li>
+      <li><span class="step-number">2</span><div><h3>Изучите окружение</h3><p>Посмотрите, какие каналы уже работают в вашей теме.</p></div>{{ icon("users-round") }}</li>
+      <li><span class="step-number">3</span><div><h3>Подготовьте публикацию</h3><p>Соберите метаданные и сохраните их в проект.</p></div>{{ icon("circle-check") }}</li>
+    </ol>
+    <div class="process-foot">{{ icon("folder-open") }}<span>От первой идеи до готового описания</span></div>
+  </div>
+</section>
+
+<section class="marketing-section">
+  <div class="section-intro">
+    <div>
+      <p class="eyebrow">SIGNAL / <span>Внутри кабинета</span></p>
+      <h2>Ответ на «что снять» — цифрами.</h2>
+    </div>
+    <p>Так выглядит сравнение ниш: четыре варианта темы, медиана просмотров свежих видео и число каналов в выборке.</p>
+  </div>
+  <div class="preview">
+    <div class="preview__bar"><span></span><span></span><span></span><b>work.signal.web / Исследование</b></div>
+    <div class="preview__body">
+      <div class="preview__main">
+        <div class="preview__search">{{ icon("search") }}<span>монтаж видео</span><span class="button small neutral">Найти</span></div>
+        {% for row in [["монтаж видео урок", "15,3 тыс.", 100, "1 место"], ["монтаж видео для начинающих", "9,8 тыс.", 64, "2 место"], ["монтаж видео", "7,1 тыс.", 46, "3 место"], ["монтаж видео обзор", "3,4 тыс.", 22, "4 место"]] %}
+          <div class="preview__row">
+            <div class="preview__row-head"><strong>{{ row[0] }}</strong><span class="tag">{{ row[3] }}</span></div>
+            <div class="meter"><i style="width: {{ row[2] }}%"></i></div>
+            <span class="preview__meta">Медиана просмотров <b>{{ row[1] }}</b> · 8 видео · 7 каналов</span>
+          </div>
+        {% endfor %}
+      </div>
+      <aside class="preview__side">
+        <div class="score"><span>72</span><small>из 100</small></div>
+        <p><strong>«монтаж на телефоне»</strong><br>Хороший запрос: спрос есть, крупных каналов немного.</p>
+        <span class="tag">Ключевые слова</span>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="marketing-section">
+  <div class="section-intro">
+    <div>
+      <p class="eyebrow">SIGNAL / <span>Почему мы</span></p>
+      <h2>Почему авторы выбирают Signal</h2>
+    </div>
+    <p>Честные цифры, понятные формулы и инструменты на вашем языке.</p>
+  </div>
+  <div class="why-grid">
+    {% for item in why %}
+      <div class="why-card">
+        <span class="feature-icon {{ item[1] }}">{{ icon(item[0]) }}</span>
+        <h3>{{ item[2] }}</h3>
+        <p>{{ item[3] }}</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section id="pricing" class="marketing-section">
+  {% set area = "site" %}{% set planCompact = true %}
+  {% include "partials/plans.njk" %}
+  <p class="plans-more"><a class="text-link" href="/pricing"><span>Полное сравнение тарифов</span>{{ icon("arrow-right") }}</a></p>
+</section>
+
+<section id="faq" class="marketing-section faq-section">
+  <div>
+    <p class="eyebrow">SIGNAL / FAQ</p>
+    <h2>Вопросы и ответы</h2>
+  </div>
+  <div class="faq-list">
+    {% for q in faq %}
+      <details {% if loop.first %}open{% endif %}>
+        <summary><span>{{ q[0] }}</span>{{ icon("plus") }}</summary>
+        <p>{{ q[1] }}</p>
+      </details>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="cta-section">
+  <div>
+    <p class="eyebrow">Для вашего следующего видео</p>
+    <h2>Идеи есть. Дайте им направление.</h2>
+    <p>Создайте аккаунт и начните с того, что важно вашему каналу сегодня.</p>
+  </div>
+  <a href="{{ appUrl }}/register" class="button neutral large"><span>Начать бесплатно</span>{{ icon("arrow-up-right") }}</a>
+</section>
+{% endblock %}

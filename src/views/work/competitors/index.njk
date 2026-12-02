@@ -1,0 +1,16 @@
+{% extends "layouts/work.njk" %}
+{% import "partials/macros.njk" as ui %}
+{% set title = "Конкуренты" %}
+
+{% block content %}
+{{ ui.pageHeader("Конкуренты", "Каналы, которые снимают на те же темы, что и вы. Подбор — по словам из ваших последних заголовков.", "", "users-round", "rose") }}
+
+<div id="competitors">{{ ui.lazy("/competitors/list", 5) }}</div>
+
+<dialog class="modal" id="profile-modal" aria-labelledby="profile-title">
+  <div class="modal-body">
+    <button class="icon-btn modal-close" type="button" data-close-dialog aria-label="Закрыть">{{ ui.icon("x") }}</button>
+    <div id="profile"></div>
+  </div>
+</dialog>
+{% endblock %}

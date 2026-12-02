@@ -1,0 +1,95 @@
+{% extends "layouts/work.njk" %}
+{% import "partials/macros.njk" as ui %}
+{% set title = "Настройки" %}
+
+{% block content %}
+{{ ui.pageHeader("Настройки", "Профиль, канал, безопасность и данные аккаунта.", "", "settings", "gray") }}
+
+{% if not user.email_verified_at %}
+<section class="card" id="verify">
+  <div class="card-head">
+    <h2 class="card-title">{{ ui.icon("mail") }} Подтвердите почту</h2>
+    <span class="badge badge-warn">Не подтверждена</span>
+  </div>
+  <p class="muted">Мы отправили письмо на <strong>{{ user.email }}</strong>. Подтверждённая почта нужна для восстановления пароля и чеков об оплате.</p>
+  <form hx-post="/verify-email/resend" hx-target="#verify-result" hx-disabled-elt="find button">
+    <button class="btn btn-secondary">{{ ui.icon("refresh-cw") }}<span>Отправить письмо ещё раз</span></button>
+  </form>
+  <div id="verify-result" aria-live="polite"></div>
+</section>
+{% endif %}
+
+<section class="card" id="channel">
+  <h2 class="card-title">{{ ui.icon("radio") }} YouTube-канал</h2>
+  <div id="channel-box">
+    {% if user.channel_id %}
+      {{ ui.lazy("/dashboard/channel", 2) }}
+      <button class="btn btn-ghost btn-sm" hx-delete="/settings/channel" hx-target="#channel-box" hx-confirm="Отключить канал? Статистика и цели перестанут обновляться.">{{ ui.icon("ban") }}<span>Отключить канал</span></button>
+    {% else %}
+      {% include "work/settings/_channel.njk" %}
+    {% endif %}
+  </div>
+</section>
+
+<div class="grid grid-2">
+  <section class="card">
+    <h2 class="card-title">{{ ui.icon("user-round") }} Профиль</h2>
+    <form class="form" hx-post="/settings/profile" hx-target="#profile-result">
+      <div class="field">
+        <label for="profile-name">Имя</label>
+        <input id="profile-name" name="name" value="{{ user.name }}" autocomplete="name" minlength="2" maxlength="100" required>
+      </div>
+      <div class="field">
+        <label for="profile-email">Почта</label>
+        <input id="profile-email" value="{{ user.email }}" disabled aria-describedby="profile-email-hint">
+        <small id="profile-email-hint" class="muted">Почту сменить нельзя — напишите в поддержку, если она изменилась.</small>
+      </div>
+      <div><button class="btn btn-primary">Сохранить</button></div>
+      <div id="profile-result" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">{{ ui.icon("key-round") }} {{ "Смена пароля" if user.has_password else "Задать пароль" }}</h2>
+    <form class="form" hx-post="/settings/password" hx-target="#password-result" data-reset-on-success>
+      {% if user.has_password %}
+        {{ ui.passwordField("current-password", "current", "Текущий пароль", "current-password") }}
+      {% else %}
+        <p class="muted small">Вы входите через Google. Задайте пароль, чтобы входить и по почте.</p>
+      {% endif %}
+      {{ ui.passwordField("new-password", "next", "Новый пароль", "new-password", "Минимум 8 символов. После смены другие устройства выйдут из аккаунта.", 8) }}
+      <div><button class="btn btn-primary">Сохранить пароль</button></div>
+      <div id="password-result" aria-live="polite"></div>
+    </form>
+  </section>
+</div>
+
+<div class="grid grid-2">
+  <section class="card">
+    <h2 class="card-title">{{ ui.icon("download") }} Мои данные</h2>
+    <p class="muted">Профиль, проекты, платежи, история чата и статистика канала — одним файлом JSON.</p>
+    <a class="btn btn-secondary" href="/settings/export.json" hx-boost="false" download>{{ ui.icon("download") }}<span>Скачать мои данные</span></a>
+    <p class="method-note">Зарегистрирован {{ user.created_at | longdate }}{% if user.last_login_at %} · последний вход {{ user.last_login_at | date }}{% endif %}</p>
+  </section>
+
+  <section class="card card-danger">
+    <h2 class="card-title">{{ ui.icon("trash-2") }} Удалить аккаунт</h2>
+    {% if user.role == "admin" %}
+      <p class="muted">Аккаунт администратора нельзя удалить из настроек. Сначала передайте роль другому пользователю.</p>
+    {% else %}
+      <p class="muted">Проекты, история и подписка удалятся без возможности восстановления. Оплаченный период не возвращается автоматически.</p>
+      <form class="form" hx-post="/settings/delete" hx-target="#delete-result" hx-confirm="Удалить аккаунт навсегда?">
+        {% if user.has_password %}
+          {{ ui.passwordField("delete-password", "password", "Пароль", "current-password") }}
+        {% endif %}
+        <div class="field">
+          <label for="delete-confirm">Введите слово «удалить»</label>
+          <input id="delete-confirm" name="confirm" autocomplete="off" required data-confirm-word="удалить">
+        </div>
+        <div><button class="btn btn-danger" data-confirm-target disabled>Удалить аккаунт навсегда</button></div>
+        <div id="delete-result" aria-live="polite"></div>
+      </form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

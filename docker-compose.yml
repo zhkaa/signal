@@ -1,0 +1,22 @@
+# Локальная база данных для разработки. Запуск: docker compose up -d
+# Строка подключения: postgresql://signal:signal@localhost:5432/signal
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: signal
+      POSTGRES_PASSWORD: signal
+      POSTGRES_DB: signal
+    ports:
+      - '127.0.0.1:5432:5432' # только с этого компьютера
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U signal']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:

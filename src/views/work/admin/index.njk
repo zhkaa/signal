@@ -1,0 +1,106 @@
+{% extends "layouts/work.njk" %}
+{% import "partials/macros.njk" as ui %}
+{% set title = "Админ-панель" %}
+
+{% block content %}
+{{ ui.pageHeader("Админ-панель", "Пользователи, тарифы, обращения, контент и журнал действий.", "", "shield-check", "gray") }}
+
+<div class="metrics">
+  {{ ui.metric("Пользователей", stats.users | full, "+" + (stats.new_week | full) + " за 7 дней", "users-round", "blue") }}
+  {{ ui.metric("Активны за неделю", stats.active_week | full, "входили хотя бы раз", "activity", "sky") }}
+  {{ ui.metric("Активных Pro", stats.pro | full, "", "gem", "mint") }}
+  {{ ui.metric("Выручка за 30 дней", stats.revenue_month | money, "", "chart-no-axes-combined", "sand") }}
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">{{ ui.icon("users-round") }} Пользователи</h2>
+    <input class="input-sm" type="search" name="q" placeholder="Почта или имя" aria-label="Поиск пользователей"
+           hx-get="/admin/users" hx-trigger="input changed delay:300ms, search" hx-target="#users">
+  </div>
+  <div id="users">{% include "work/admin/_users.njk" %}</div>
+</section>
+
+<div class="grid grid-2">
+  <section class="card">
+    <h2 class="card-title">{{ ui.icon("bot") }} AI-провайдер</h2>
+    <form class="form" hx-post="/admin/ai" hx-target="#ai-result">
+      <label class="field">
+        <span>Провайдер</span>
+        <select name="provider">
+          {% for id, p in providers %}<option value="{{ id }}" {% if id == ai.provider %}selected{% endif %}>{{ p.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="field">
+        <span>Модель</span>
+        <input name="model" value="{{ ai.model }}" list="ai-models" required>
+        <datalist id="ai-models">
+          {% for id, p in providers %}{% for m in p.models %}<option value="{{ m }}">{% endfor %}{% endfor %}
+        </datalist>
+      </label>
+      <label class="field">
+        <span>API-ключ</span>
+        <input type="password" name="key" autocomplete="off" placeholder="{{ 'Сохранён — оставьте пустым, чтобы не менять' if ai.hasKey else 'Вставьте ключ' }}">
+      </label>
+      <button class="btn btn-primary">Сохранить</button>
+      <div id="ai-result"></div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">{{ ui.icon("megaphone") }} Объявление в кабинете</h2>
+    <form class="form" hx-post="/admin/announcements" hx-target="#announcements" data-reset-on-success>
+      <label class="field">
+        <span>Текст баннера</span>
+        <input name="text" maxlength="300" required placeholder="Например: обновили оптимизатор — попробуйте!">
+      </label>
+      <button class="btn btn-primary">Добавить</button>
+    </form>
+    <div id="announcements">{% include "work/admin/_announcements.njk" %}</div>
+  </section>
+</div>
+
+<section class="card">
+  <h2 class="card-title">{{ ui.icon("notebook-pen") }} Новости ленты</h2>
+  <form class="form" hx-post="/admin/news" hx-target="#news" data-reset-on-success>
+    <div class="form-row">
+      <label class="field"><span>Заголовок</span><input name="title" maxlength="200" required></label>
+      <label class="field"><span>Ссылка (необязательно)</span><input type="url" name="link" maxlength="500"></label>
+    </div>
+    <label class="field"><span>Текст</span><textarea name="body" rows="3" maxlength="2000" required></textarea></label>
+    <button class="btn btn-primary">Опубликовать</button>
+  </form>
+  <div id="news">{% include "work/admin/_news.njk" %}</div>
+</section>
+<section class="card" id="support">
+  <div class="card-head">
+    <h2 class="card-title">{{ ui.icon("mail") }} Обращения в поддержку</h2>
+    {% if newMessages %}<span class="badge badge-accent">{{ newMessages }} {{ newMessages | plural(["новое", "новых", "новых"]) }}</span>{% endif %}
+  </div>
+  <div id="support-list">{% include "work/admin/_support.njk" %}</div>
+</section>
+
+<section class="card" id="audit">
+  <h2 class="card-title">{{ ui.icon("notebook-pen") }} Журнал действий</h2>
+  {% if events.length %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Когда</th><th>Действие</th><th>Кто</th><th>Объект</th><th>IP</th></tr></thead>
+        <tbody>
+          {% for e in events %}
+            <tr>
+              <td class="muted">{{ e.created_at | date }} {{ e.created_at.toISOString().slice(11, 16) }}</td>
+              <td><span class="audit-action">{{ e.action }}</span></td>
+              <td>{{ e.actor_email or "—" }}</td>
+              <td class="muted small">{% if e.target_type %}{{ e.target_type }} {{ e.target_id | truncate(14, true, "…") }}{% else %}—{% endif %}</td>
+              <td class="muted small">{{ e.ip or "—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">Записей пока нет.</p>
+  {% endif %}
+</section>
+{% endblock %}

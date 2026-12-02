@@ -1,0 +1,23 @@
+{% extends "layouts/work-auth.njk" %}
+{% import "partials/macros.njk" as ui %}
+{% set title = "Новый пароль" %}
+
+{% block content %}
+{% if expired %}
+  <span class="auth-icon is-warn">{{ ui.icon("clock") }}</span>
+  <h1 class="auth-title">Ссылка устарела</h1>
+  <p class="muted">Ссылка уже использована или прошёл час. Запросите новую — это займёт минуту.</p>
+  <a class="btn btn-primary btn-block btn-lg" href="/forgot-password">Запросить новую ссылку</a>
+{% else %}
+  <span class="auth-icon">{{ ui.icon("key-round") }}</span>
+  <h1 class="auth-title">Новый пароль</h1>
+  <p class="muted">После сохранения все остальные устройства выйдут из аккаунта.</p>
+  {% if error %}{% include "partials/alert.njk" %}{% endif %}
+  <form class="form" method="post" action="/reset-password">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <input type="hidden" name="token" value="{{ token }}">
+    {{ ui.passwordField("reset-password", "password", "Новый пароль", "new-password", "Минимум 8 символов", 8, true) }}
+    <button class="btn btn-primary btn-block btn-lg">Сохранить пароль</button>
+  </form>
+{% endif %}
+{% endblock %}

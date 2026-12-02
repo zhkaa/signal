@@ -1,0 +1,17 @@
+{# Сообщения чата. На пустой истории — подсказки для старта #}
+{% if not messages.length %}
+  <div class="chat-empty muted">
+    <p>Пока сообщений нет. Попробуйте спросить:</p>
+    <ul>
+      <li>«Почему моё последнее видео набрало меньше обычного?»</li>
+      <li>«Придумай серию из 5 Shorts по моей теме»</li>
+      <li>«Как улучшить первые 3 секунды ролика?»</li>
+    </ul>
+  </div>
+{% endif %}
+{% for m in messages %}
+  <div class="bubble bubble-{{ m.role }}">
+    <span class="bubble-author">{{ "Вы" if m.role == "user" else "Коуч" }}</span>
+    <p class="prewrap">{{ m.content }}</p>
+  </div>
+{% endfor %}

@@ -1,0 +1,10 @@
+{#
+  Логотип Signal — тот же, что на действующем сайте: четыре столбика сигнала и «signal.»
+  Использование: {% include "partials/logo.njk" %}  (href — переменная `logoHref`, по умолчанию «/»)
+#}
+<a class="brand" href="{{ logoHref or '/' }}" aria-label="Signal — на главную">
+  <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+    <path d="M4 21V11m8 15V6m8 18V8m8 13V11" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+  </svg>
+  <span class="brand-name">signal<span class="brand-dot">.</span></span>
+</a>

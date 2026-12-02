@@ -1,0 +1,33 @@
+{#
+  Страница ошибки лендинга. Переменные от обработчика ошибок: status, message, requestId.
+  Для каждого кода — свой заголовок и следующий шаг.
+#}
+{% extends "layouts/site.njk" %}
+{% set texts = {
+  "404": ["Такой страницы нет", "Возможно, ссылка устарела или в адресе опечатка.", "/", "Перейти на главную"],
+  "403": ["Доступ закрыт", "У вас нет прав на эту страницу.", "/", "Перейти на главную"],
+  "429": ["Слишком много запросов", "Подождите минуту и попробуйте снова — так мы защищаем сервис от спама.", "/", "Перейти на главную"],
+  "503": ["Signal на обслуживании", "Мы обновляем сервис. Обычно это занимает несколько минут.", "/", "Обновить позже"],
+  "500": ["Что-то пошло не так", "Ошибка на нашей стороне, мы уже видим её в логах.", "/contact", "Написать в поддержку"]
+} %}
+{% set key = status | string %}
+{% set t = texts[key] or (texts["500"] if status >= 500 else [message, "Проверьте адрес и попробуйте снова.", "/", "Перейти на главную"]) %}
+{% set title = "Ошибка " + status + " — Signal" %}
+{% set description = t[0] %}
+
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__card">
+    <p class="error-code" aria-hidden="true">{{ status }}</p>
+    <h1>{{ t[0] }}</h1>
+    <p class="lead">{{ t[1] }}{% if message and status != 404 and status != 500 and message != t[0] %} {{ message }}{% endif %}</p>
+    <div class="actions">
+      <a class="button neutral large" href="{{ t[2] }}">{{ t[3] }}</a>
+      {% if status == 404 %}<a class="text-link" href="/features">Посмотреть инструменты</a>{% endif %}
+    </div>
+    {% if status >= 500 and requestId %}<p class="note-small">Код запроса для поддержки: {{ requestId }}</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "layouts/site.njk" %}
+{% set title = "О Signal — сервис аналитики YouTube от Obsidia" %}
+{% set description = "Signal делает Obsidia: инструменты для YouTube-авторов на открытых данных YouTube, на русском и казахском языках." %}
+{% set navCurrent = "about" %}
+
+{% macro icon(name) %}<svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#{{ name }}"></use></svg>{% endmacro %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__card">
+    <p class="eyebrow">О сервисе</p>
+    <h1>Signal — аналитика для авторов YouTube от Obsidia</h1>
+    <p class="lead">Мы делаем инструменты, которые отвечают на вопрос «что снять дальше» цифрами из открытых данных YouTube.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="split panel">
+    <h2>Как устроен Signal</h2>
+    <div class="stack">
+      <p>Каждая оценка в Signal объяснима: медиана просмотров по выборке, доля крупных каналов, множитель просмотров к подписчикам. Формулы описаны на страницах инструментов.</p>
+      <p>Signal не просит пароль от канала и доступ к публикациям. Он работает с тем, что YouTube показывает всем.</p>
+      <p>AI пишет черновики: заголовки, описания, идеи. Решение и публикация остаются за автором.</p>
+    </div>
+  </div>
+</section>
+<section class="section">
+  <div class="split">
+    <h2>Для кого Signal</h2>
+    <ul class="check-list">
+      <li>Для авторов Shorts и длинных видео, которые выбирают тему по данным.</li>
+      <li>Для небольших каналов: фильтр по размеру канала показывает, что работает у равных.</li>
+      <li>Для русско- и казахоязычных авторов: поиск и AI работают на этих языках.</li>
+    </ul>
+  </div>
+</section>
+<section class="section">
+  <div class="cta-section">
+    <div>
+      <h2>Связь с командой Signal</h2>
+      <p>Вопросы, ошибки и сотрудничество — через форму обращения. Реквизиты компании — на отдельной странице.</p>
+    </div>
+    <div class="cta__actions">
+      <a class="button neutral large" href="/contact">Написать нам {{ icon("arrow-right") }}</a>
+      <a class="cta__link" href="/legal/requisites">Реквизиты</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

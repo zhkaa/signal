@@ -1,0 +1,30 @@
+{% import "partials/macros.njk" as ui %}
+{% if not channel %}
+  {% include "partials/no-channel.njk" %}
+{% else %}
+  <div class="channel-head">
+    <img class="channel-avatar" src="{{ channel.avatar }}" width="56" height="56" alt="">
+    <div>
+      <strong>{{ channel.title }}</strong>
+      <p class="muted small">{{ channel.handle }}</p>
+    </div>
+  </div>
+  <dl class="stats">
+    <div><dt>Подписчики</dt><dd>{{ channel.subscribers | num }}</dd></div>
+    <div><dt>Просмотры</dt><dd>{{ channel.views | num }}</dd></div>
+    <div><dt>Видео</dt><dd>{{ channel.videos | full }}</dd></div>
+  </dl>
+  {% set last = channel.recentVideos[0] %}
+  {% if last %}
+    <p class="muted small">Последнее видео</p>
+    <a class="row-link" href="https://youtu.be/{{ last.id }}" target="_blank" rel="noopener noreferrer">
+      <img src="{{ last.thumbnail }}" width="96" height="54" alt="" loading="lazy">
+      <span>
+        <strong>{{ last.title }}</strong>
+        <span class="muted small">{{ last.views | num }} просмотров · {{ last.publishedAt | ago }}
+          {% if last.relative %}· <span class="badge {{ 'badge-success' if last.relative >= 1 else '' }}">×{{ last.relative }} к медиане</span>{% endif %}
+        </span>
+      </span>
+    </a>
+  {% endif %}
+{% endif %}

@@ -1,13 +1,19 @@
+# Зависимости
 node_modules/
-.npm-cache/
+
+# Секреты и локальные настройки
 .env
 .env.*
 !.env.example
-coverage/
+
+# Логи и системный мусор
 *.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
 
-# Generated client output; edit src/client instead.
-public/
-
-# Local verification screenshots and handoff packages.
-artifacts/
+# Служебные файлы проверок дизайна и бэкапы
+.taste-skill/
+shots/
+deploy/backups/
+deploy/.env.production

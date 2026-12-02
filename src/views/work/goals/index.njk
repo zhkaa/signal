@@ -1,0 +1,8 @@
+{% extends "layouts/work.njk" %}
+{% import "partials/macros.njk" as ui %}
+{% set title = "Цели" %}
+
+{% block content %}
+{{ ui.pageHeader("Цели", "Следующая круглая цель, путь к монетизации и история роста канала.", "", "target", "sand") }}
+{{ ui.lazy("/goals/data", 5) }}
+{% endblock %}

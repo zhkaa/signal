@@ -1,0 +1,102 @@
+{#
+  Кабинет в стиле действующего сайта Signal: белая боковая панель, белая шапка
+  с хлебными крошками и аватаром, контент на светлом фоне.
+#}
+{% extends "layouts/base.njk" %}
+{% import "partials/macros.njk" as ui %}
+{% set bodyClass = "work-body" %}
+
+{% set nav = [
+  { href: "/dashboard",   icon: "layout-dashboard",                label: "Лента" },
+  { href: "/research",    icon: "search",                          label: "Исследование" },
+  { href: "/competitors", icon: "users-round",                     label: "Конкуренты" },
+  { href: "/optimizer",   icon: "sliders-horizontal",              label: "Оптимизатор" },
+  { href: "/coach",       icon: "bot",                             label: "AI-коуч" },
+  { href: "/analytics",   icon: "chart-no-axes-column-increasing", label: "Статистика" },
+  { href: "/goals",       icon: "target",                          label: "Цели" },
+  { href: "/projects",    icon: "folder-open",                     label: "Мои проекты" }
+] %}
+
+{# Пункт меню. path передаётся явно: макросы Nunjucks не видят переменные шаблона #}
+{% macro navLink(item, path, count=0) %}
+{% set active = path == item.href or path.startsWith(item.href + "/") %}
+<a href="{{ item.href }}" {% if active %}class="active" aria-current="page"{% endif %}>
+  {{ ui.icon(item.icon) }}<span>{{ item.label }}</span>
+  {% if count %}<span class="nav-count">{{ count }}</span>{% endif %}
+</a>
+{% endmacro %}
+
+{% block body %}
+<div class="workspace-shell">
+  <aside class="sidebar" id="sidebar" aria-label="Меню кабинета">
+    <div class="sidebar-brand">
+      {% set logoHref = "/dashboard" %}
+      {% include "partials/logo.njk" %}
+      <button class="icon-button mobile-toggle" type="button" data-toggle-sidebar aria-controls="sidebar-body" aria-expanded="false" aria-label="Открыть меню">
+        {{ ui.icon("menu", "when-closed") }}{{ ui.icon("x", "when-open") }}
+      </button>
+    </div>
+
+    <div class="sidebar-body" id="sidebar-body">
+      <div class="workspace-label"><span>РАБОЧЕЕ ПРОСТРАНСТВО SIGNAL</span></div>
+      <nav aria-label="Разделы кабинета">
+        {% for item in nav %}
+          {{ navLink(item, path, projectCount if item.href == "/projects" else 0) }}
+        {% endfor %}
+      </nav>
+
+      <div class="sidebar-bottom">
+        {% if user.plan != "pro" %}
+          <a class="sidebar-pro" href="/billing">
+            <span class="sidebar-pro__title">{{ ui.icon("gem") }} Signal Pro</span>
+            <span>Больше запросов, аутлаеры и экспорт — {{ PLANS.pro.priceCents | money }} в месяц</span>
+          </a>
+        {% endif %}
+        {{ navLink({ href: "/billing", icon: "gem", label: "Тариф" }, path) }}
+        {{ navLink({ href: "/settings", icon: "settings", label: "Настройки" }, path) }}
+        {% if user.role == "admin" %}
+          {{ navLink({ href: "/admin", icon: "shield-check", label: "Админ-панель" }, path) }}
+        {% endif %}
+        <form method="post" action="/logout" hx-boost="false">
+          <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+          <button type="submit">{{ ui.icon("log-out") }}<span>Выйти</span></button>
+        </form>
+        <div class="sidebar-footer"><span>Signal by Obsidia</span><span>© {{ year }}</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="workspace-content">
+    <header class="workspace-header">
+      <nav class="breadcrumbs" aria-label="Вы здесь">
+        <a href="/dashboard">Signal</a>
+        {{ ui.icon("chevron-right") }}
+        <span aria-current="page">{{ title }}</span>
+      </nav>
+      <div class="header-actions">
+        {% if demoMode %}<span class="tag neutral-tag" title="YouTube и AI отвечают демо-данными">Демо-данные</span>{% endif %}
+        {% if user.plan == "pro" %}
+          <a class="plan-chip is-pro" href="/billing">{{ ui.icon("gem") }} Pro</a>
+        {% else %}
+          <a class="plan-chip" href="/billing" title="Ваш тариф — Free. Подробнее о Pro">Free</a>
+        {% endif %}
+        <a class="user-menu" href="/settings" aria-label="Профиль: {{ user.name }}">
+          <span class="user-avatar" aria-hidden="true">{{ (user.name or user.email) | first | upper }}</span>
+          <span>{{ user.name }}</span>
+        </a>
+      </div>
+    </header>
+
+    {% if announcement %}
+      <div class="banner feedback info" role="status">{{ ui.icon("megaphone") }}<span>{{ announcement.text }}</span></div>
+    {% endif %}
+    {% if not user.email_verified_at and path != "/settings" %}
+      <div class="banner feedback warn" role="status">{{ ui.icon("mail") }}<span>Подтвердите почту {{ user.email }} — без неё не получится восстановить пароль.</span><a class="text-link" href="/settings#verify">Отправить письмо ещё раз</a></div>
+    {% endif %}
+
+    <main id="main" class="workspace-main">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

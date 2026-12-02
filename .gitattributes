@@ -1,0 +1,3 @@
+# Переносы строк LF во всех текстовых файлах (Prettier и сервер на Linux ждут LF)
+* text=auto eol=lf
+*.bat text eol=crlf

@@ -1,0 +1,10 @@
+node_modules
+.env
+.env.*
+!.env.example
+tests
+.taste-skill
+shots
+*.log
+.git
+deploy/backups
